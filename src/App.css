@@ -3,20 +3,54 @@
  *   All rights reserved.
  */
 @tailwind base;
+
+@layer base {
+  body {
+    @apply bg-paper text-body font-serif text-[18px] leading-[1.6] md:text-[19px];
+  }
+}
+
 @tailwind components;
 @tailwind utilities;
 
-.blinking-cursor {
-  font-weight: 300;
-  animation: 1s blink step-end infinite;
-}
-
-/* Opacity, not color, so the cursor picks up whatever text color it's given. */
-@keyframes blink {
-  from, to {
-    opacity: 1;
+/* Tailwind has no font-stretch or color-mix utilities, so the design's
+   repeated type styles live here. */
+@layer components {
+  /* Condensed numerals, like a race bib. */
+  .bib {
+    font-family: 'Archivo', sans-serif;
+    font-stretch: 62.5%;
+    font-weight: 800;
+    line-height: 0.88;
+    font-variant-numeric: lining-nums tabular-nums;
   }
-  50% {
-    opacity: 0;
+
+  .head {
+    font-family: 'Archivo', sans-serif;
+    font-stretch: 75%;
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 1.1;
+    margin: 0 0 24px;
+    @apply text-ink;
+  }
+
+  .meta {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .lnk {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  }
+
+  .lnk:hover {
+    @apply text-ink;
+    text-decoration-color: currentColor;
   }
 }
