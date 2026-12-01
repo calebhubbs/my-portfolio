@@ -35,6 +35,7 @@ export default function AboutPage() {
       <Helmet>
         <title>My Life So Far - Caleb Hubbs</title>
         <meta name="description" content="From college basketball to coding bootcamp to tech lead at YouVersion. The story of how showing up became the whole game." />
+        <link rel="canonical" href="https://www.calebhubbs.com/about" />
       </Helmet>
 
       <SiteHeader />

@@ -25,6 +25,7 @@ export default function RebuildingBibleComPage() {
       <Helmet>
         <title>Rebuilding Bible.com - Caleb Hubbs</title>
         <meta name="description" content="Three years of moving Bible.com from a legacy codebase to Next.js, then to the App Router. Mobile Lighthouse 40 to 90+, server responses 35% faster." />
+        <link rel="canonical" href="https://www.calebhubbs.com/work/rebuilding-bible-com" />
       </Helmet>
 
       <SiteHeader />

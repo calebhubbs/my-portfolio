@@ -49,7 +49,8 @@ export default function HomePage() {
     <>
       <Helmet>
         <title>Caleb Hubbs - Staff Software Engineer & Tech Lead</title>
-        <meta name="description" content="Staff software engineer at YouVersion and tech lead for Bible.com. Building technology for good, used by millions. Runner and mentor based in Oklahoma City." />
+        <meta name="description" content="Staff software engineer at YouVersion and tech lead for Bible.com. I build reliable, fast websites and apps for teams in Oklahoma, Texas, or remotely anywhere." />
+        <link rel="canonical" href="https://www.calebhubbs.com/" />
       </Helmet>
 
       <SiteHeader showName={false} />

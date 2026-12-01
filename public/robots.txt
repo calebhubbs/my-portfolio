@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://calebhubbs.com/sitemap.xml
+Sitemap: https://www.calebhubbs.com/sitemap.xml
