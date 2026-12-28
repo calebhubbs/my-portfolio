@@ -10,6 +10,7 @@ pnpm build
 pnpm test:build
 pnpm exec playwright install chromium
 pnpm test:e2e
+pnpm test:court
 pnpm preview
 ```
 
@@ -18,6 +19,33 @@ The CRA production build runs `scripts/prerender.mjs` to render the same React R
 - `/` shows the locker. `/text/`, `/about` and `/work/rebuilding-bible-com` are the reading pages. Keep new routes in sync with `scripts/prerender.mjs` and `public/sitemap.xml`.
 - `src/Locker.jsx` places controls over the two images in `public/images/`. The coordinates are percentages of the rendered images. The career timeline and selected work live in `src/data.js`.
 - `src/locker.js` loads the practice court only after Play, TV or ball activation. A replacement `src/game.js` must export synchronous `mount(root)` and immediately return a disposer for its animation, listeners, assets and DOM.
+
+## Basketball
+
+Choose **Play** in the locker. The Three.js court runs entirely in the browser. Use WASD or arrows to move, Shift for turbo, and Space for the action shown on screen. On touchscreens, use the stick and the labeled buttons. A tap fakes a jump shot. Hold and release in the green to shoot. Drive with turbo inside 20 feet for a dunk, or use the action button without turbo inside 14 feet for a layup. Hold through the dunk to hang on the rim. After a shot, use the same button to chase the rebound immediately.
+
+Press **C** or tap **Cross** to cycle the dribble moves. Add turbo to spin or move away from the basket to step back. Use the shortcuts to choose a specific move. Hold the touch button to see the directions.
+
+| Key | Swipe on Cross | Move | What to look for |
+| --- | --- | --- | --- |
+| 1 | Left | [Two-step](https://www.nba.com/news/remembering-tim-hardaway-manu-ginobili-lindsay-whalen-and-swin-cash) | A low bounce between the legs, a weight shift and a quick cross back |
+| 2 | Up | [Hesitation cross](https://blog.drdishbasketball.com/basketball-drills-3-kyrie-irving-go-to-moves) | Rise and slow down, then change hands and accelerate |
+| 3 | Right | [Hang fake](https://www.theplayerstribune.com/articles/jamal-crawford-clippers-shot-creators) | Show the crossover and take the ball back out with the same hand |
+| 4 | Down | [Shammgod](https://www.nba.com/mavs/godshammgod) | Push the ball forward, reach across with the other hand and pull it back |
+
+**Free throws** runs for ten attempts. In either mode three consecutive baskets unlock unlimited turbo and increase the green window by 35% until a miss. Sound starts off. Web Audio generates court effects on demand. The browser stores best scores locally.
+
+### Motion and physics
+
+The figure, arena, crowd and retargeted motion data come from the supplied locker-room portfolio source. Body meshes are CC0 according to the source brief. The motion data comes from the [CMU Graphics Lab Motion Capture Database](https://mocap.cs.cmu.edu/), funded by NSF EIA-0196217. The bundled clips cover walk (06_02), run (102_05), spin (102_12), crossover (102_19), free throw (124_04), jumper (124_05) and layup (124_06). The new moves combine the captured crossover with original foot placement, timing and arm IK. The eight dunk styles build on the layup takeoff. No NBA player motion recordings are used.
+
+The free throw uses a 52-degree target angle and three revolutions per second of backspin, informed by [Tran and Silverberg's free-throw study](https://www.tandfonline.com/doi/abs/10.1080/02640410802004948). The aiming code computes a release velocity. After release, 1 ms integration handles flight and impacts. A basket counts once the ball descends through the opening and clears the rim.
+
+### Checking gameplay
+
+- `pnpm test:court` runs eight accelerated minutes of simulated play in Chromium, followed by a ten-shot round and targeted checks. It exercises the player rig, camera framing, physics and rules without drawing each frame. Its timings measure game time, not device frame rate.
+- `pnpm review:court` renders action sequences to `node_modules/.cache/court-review/`. For nine consecutive frames beginning at frame 14, run `node scripts/review-court.mjs twoStep-14`. The review harness can select a dunk style for inspection. Scoring still goes through the normal physics.
+- `pnpm test:e2e` uses the built site and checks the visible interface with keyboard and emulated touch input.
 
 ## Vercel release
 

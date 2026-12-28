@@ -1,17 +1,30 @@
-// Seconds and metres. Input is timed against the event timestamp, independent of FPS.
-export const fill = 0.56,
-  ideal = 0.43;
-export function windowFor(distance) {
-  return Math.max(0.018, Math.min(0.058, 0.059 - distance * 0.0042));
+// Time is measured from the input event, including the gather.
+export const fill = 0.56;
+export const sweet = 0.76;
+export const ideal = fill * sweet;
+export const halfCourt = 12.73;
+const windows = [
+  [10 * 0.3048, 46],
+  [18 * 0.3048, 38],
+  [23.75 * 0.3048, 29],
+  [28 * 0.3048, 21],
+  [halfCourt, 7],
+];
+
+export function windowFor(distance, fire = false, freeThrow = false) {
+  let ms = 46;
+  for (let i = 1; i < windows.length; i++) {
+    const [a, left] = windows[i - 1];
+    const [b, right] = windows[i];
+    const u = Math.max(0, Math.min(1, (distance - a) / (b - a)));
+    ms = left + (right - left) * u;
+    if (distance <= b) break;
+  }
+  return ((freeThrow ? 41 : ms) * (fire ? 1.35 : 1)) / 1000;
 }
-export function release(seconds, distance) {
-  const delta = Math.max(-0.23, Math.min(0.23, seconds - ideal));
-  const green = windowFor(distance);
-  return {
-    green: Math.abs(delta) <= green,
-    offset: Math.sign(delta) * Math.max(0, Math.abs(delta) - green) * 6.8,
-  };
-}
-export function velocity(start, destination, seconds) {
-  return destination.map((v, i) => (v - start[i]) / seconds + (i === 1 ? 4.905 * seconds : 0));
+
+export function actionFor(distance, driving, turbo) {
+  if (driving && turbo && distance <= 20 * 0.3048) return 'dunk';
+  if (!turbo && distance <= 14 * 0.3048) return 'layup';
+  return 'shoot';
 }

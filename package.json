@@ -24,6 +24,8 @@
     "preview": "node scripts/serve.mjs",
     "test:build": "node --test tests/build.test.mjs",
     "test:e2e": "playwright test",
+    "test:court": "node scripts/court-bot.mjs",
+    "review:court": "node scripts/review-court.mjs rim run cross legsCross behind twoStep hesitation hang shammgod fake jump free layup one two mill spin legs pump walk flip",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

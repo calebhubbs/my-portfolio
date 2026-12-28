@@ -415,9 +415,7 @@
   overflow: hidden;
 }
 .locker .leave,
-.locker .game-hud,
-.locker .hint,
-.locker .pad {
+.locker .hint {
   position: absolute;
   z-index: 2;
   background: #10151eea;
@@ -439,10 +437,6 @@
   touch-action: none;
   user-select: none;
 }
-.locker .game-hud {
-  right: 16px;
-  top: max(16px, env(safe-area-inset-top));
-}
 .locker .hint {
   bottom: 5%;
   left: 50%;
@@ -451,48 +445,6 @@
   text-align: center;
   width: max-content;
   max-width: 94%;
-}
-.locker .pad {
-  bottom: max(5%, env(safe-area-inset-bottom));
-  touch-action: none;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  border: 2px solid #fff6;
-}
-.locker #move {
-  left: 5%;
-}
-.locker #shoot {
-  right: 5%;
-}
-.locker .touch .hint {
-  bottom: 24%;
-  font-size: 13px;
-}
-.locker .meter {
-  position: absolute;
-  bottom: 34%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #172033;
-  width: min(280px, 72%);
-  height: 20px;
-  border: 2px solid white;
-  border-radius: 5px;
-  overflow: hidden;
-  pointer-events: none;
-}
-.locker .meter i,
-.locker .meter b {
-  position: absolute;
-  height: 100%;
-  background: #8fd3a5;
-}
-.locker .meter b {
-  background: #fff;
-  width: 4px;
-  box-shadow: 0 0 4px black;
 }
 @keyframes locker-focus {
   from {
@@ -630,8 +582,7 @@
   .locker .stats strong {
     font-size: 8vw;
   }
-  .locker .game-hud,
-  .locker .leave {
+    .locker .leave {
     padding: 10px;
     font-size: 13px;
   }

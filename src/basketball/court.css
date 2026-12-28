@@ -1,0 +1,279 @@
+.locker #court.playing {
+  --night: #101a2cf2;
+  --mint: #abebcd;
+  --top: max(14px, env(safe-area-inset-top));
+  --base: max(14px, env(safe-area-inset-bottom));
+  position: relative;
+  color: #fff7e9;
+  font:
+    600 14px/1.2 Archivo,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#court.playing canvas {
+  outline: 0;
+}
+#court.playing button,
+.locker #game .leave {
+  font:
+    650 14px/1.1 Archivo,
+    sans-serif;
+  padding: 0 15px;
+  min-height: 44px;
+  background: #101a2cf2;
+  border: 1px solid #ffffff30;
+  border-radius: 9px;
+  box-shadow: 0 2px 10px #060e2238;
+}
+.locker #game .leave {
+  left: max(14px, env(safe-area-inset-left));
+  top: max(14px, env(safe-area-inset-top));
+}
+#court .audio {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  top: var(--top);
+}
+#court .audio[aria-pressed='true'] {
+  color: var(--mint);
+}
+#court .modes,
+#court .scorebar,
+#court .finish,
+#court .callout {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  background: var(--night);
+  border: 1px solid #ffffff2b;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+#court .scorebar {
+  top: var(--top);
+  height: 44px;
+  pointer-events: none;
+}
+#court .scorebar span {
+  padding: 2px 16px;
+}
+#court .game-hud {
+  border-inline: 1px solid #ffffff35;
+}
+#court .points {
+  color: var(--mint);
+  font-size: 17px;
+  font-weight: 800;
+}
+#court.burning .streak {
+  color: #ffb075;
+}
+#court .fuel {
+  position: absolute;
+  top: calc(var(--top) + 42px);
+  width: 180px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #172535;
+  height: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#court .fuel i {
+  display: block;
+  background: var(--mint);
+  height: 100%;
+  transform-origin: left;
+}
+#court.burning .fuel i {
+  background: #ff8744;
+}
+#court .modes {
+  bottom: var(--base);
+  padding: 3px;
+}
+#court .modes button {
+  min-height: 36px;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  border-radius: 7px;
+}
+#court .modes button[aria-pressed='true'],
+#court .finish button {
+  background: #ffe9c9;
+  color: #122239;
+}
+#court.playing .hint,
+#court .callout {
+  bottom: calc(var(--base) + 54px);
+  font-size: 14px;
+  padding: 8px 13px;
+  white-space: pre-wrap;
+  pointer-events: none;
+  text-align: center;
+}
+#court .callout {
+  color: var(--mint);
+  font-size: 17px;
+  max-width: 94%;
+  width: max-content;
+}
+#court .meter {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  height: clamp(94px, 21vh, 176px);
+  width: 16px;
+  background: #0b1528eb;
+  border: 2px solid #fff9e7;
+  border-radius: 4px;
+  box-shadow: 0 1px 7px #000c;
+  pointer-events: none;
+}
+#court .meter i,
+#court .meter b {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: #64e9ab;
+}
+#court .meter b {
+  height: 3px;
+  width: 22px;
+  left: -5px;
+  background: white;
+  transform: translateY(50%);
+  box-shadow: 0 1px 4px #071524;
+}
+#court .meter span {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--night);
+  padding: 4px 6px;
+  font-size: 12px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+#court .finish {
+  flex-direction: column;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  padding: 26px 44px;
+  gap: 14px;
+  box-shadow: 0 8px 40px #0005;
+}
+#court .finish strong {
+  font:
+    400 44px/1.25 Anton,
+    sans-serif;
+}
+#court .pads {
+  display: none;
+}
+#court.touch .pads {
+  display: block;
+}
+#court .pads button {
+  position: absolute;
+  border-radius: 50%;
+  padding: 0;
+  touch-action: none;
+  bottom: calc(var(--base) + 54px);
+  height: 68px;
+  width: 68px;
+  background: #10203bdd;
+  border: 2px solid #fff8;
+}
+#court .pads button:active {
+  background: #22546d;
+}
+#court #move {
+  left: max(5%, env(safe-area-inset-left));
+  width: 100px;
+  height: 100px;
+  display: grid;
+  place-items: center;
+  background: #19294087;
+}
+#court #move i {
+  display: block;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  background: #fff2dac9;
+}
+#court #shoot {
+  right: max(5%, env(safe-area-inset-right));
+  height: 82px;
+  width: 82px;
+  background: #ffd9a9f5;
+  color: #162134;
+  font-weight: 800;
+  font-size: 16px;
+}
+#court #cross {
+  right: calc(max(5%, env(safe-area-inset-right)) + 90px);
+  height: 56px;
+  width: 56px;
+}
+#court #turbo {
+  right: max(5%, env(safe-area-inset-right));
+  bottom: calc(var(--base) + 145px);
+  height: 60px;
+  width: 60px;
+  color: var(--mint);
+}
+#court.line :is(#move, #turbo, #cross, .fuel) {
+  display: none;
+}
+#court.touch .hint,
+#court.touch .callout {
+  bottom: calc(var(--base) + 218px);
+  font-size: 13px;
+}
+@media (max-width: 650px) {
+  #court .scorebar {
+    top: calc(var(--top) + 53px);
+    height: 36px;
+    font-size: 13px;
+  }
+  #court .scorebar span {
+    padding: 1px 11px;
+  }
+  #court .fuel {
+    top: calc(var(--top) + 87px);
+  }
+}
+@media (max-height: 560px) {
+  #court .modes {
+    bottom: 5px;
+  }
+  #court .modes button {
+    min-height: 30px;
+    font-size: 12px;
+  }
+  #court.playing .hint {
+    display: none;
+  }
+  #court .pads button,
+  #court #move,
+  #court #shoot {
+    bottom: var(--base);
+  }
+  #court #turbo {
+    bottom: calc(var(--base) + 90px);
+  }
+  #court.touch .callout {
+    bottom: 52px;
+  }
+  #court .scorebar {
+    top: var(--top);
+  }
+  #court .fuel {
+    top: calc(var(--top) + 38px);
+  }
+}

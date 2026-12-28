@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ideal, release, windowFor, velocity } from '../src/shot.mjs';
+import { ideal, fill, actionFor, windowFor, halfCourt } from '../src/shot.mjs';
+import { HOOP, M, R, makeBall, step, reset, aim, rim, net } from '../src/basketball/physics.mjs';
 const read = (path) => fs.readFileSync('build/' + path, 'utf8');
 test('published pages have titles, body and working local file references', () => {
   for (const name of ['index', 'text/index', 'about/index', 'work/rebuilding-bible-com/index']) {
@@ -22,17 +23,66 @@ test('no header location or wordmark, and the game stays split out', () => {
   assert.ok(!entrypoints.includes(files['game.js'].slice(1)));
   assert.doesNotMatch(read(files['main.js'].slice(1)), /WebGLRenderer/);
 });
-test('distance changes timing and a centred release reaches the rim', () => {
-  assert.ok(windowFor(7.24) < windowFor(3));
-  for (const distance of [1, 4.25, 7.24, 11]) {
-    assert.equal(release(ideal, distance).offset, 0);
-    assert.ok(release(0.2, distance).offset < 0);
-    assert.ok(release(0.55, distance).offset > 0);
-    const start = [-0.22, 2.09, distance],
-      end = [0, 3.05, 0],
-      seconds = 1;
-    const v = velocity(start, end, seconds);
-    for (let i = 0; i < 3; i++)
-      assert.ok(Math.abs(start[i] + v[i] * seconds - (i === 1 ? 4.905 : 0) - end[i]) < 0.0001);
+
+test('shot timing and action thresholds use seconds and metres', () => {
+  assert.equal(fill, 0.56);
+  assert.ok(Math.abs(ideal - 0.4256) < 1e-9);
+  for (const [feet, ms] of [
+    [10, 46],
+    [18, 38],
+    [23.75, 29],
+    [28, 21],
+    [halfCourt / 0.3048, 7],
+  ]) {
+    assert.equal(windowFor(feet * 0.3048), ms / 1000);
+    assert.equal(windowFor(feet * 0.3048, true), (ms * 1.35) / 1000);
   }
+  assert.equal(actionFor(20 * 0.3048, true, true), 'dunk');
+  assert.equal(actionFor(20 * 0.3048 + 0.01, true, true), 'shoot');
+  assert.equal(actionFor(3, false, true), 'shoot');
+  assert.equal(actionFor(14 * 0.3048, false, false), 'layup');
+  assert.equal(actionFor(14 * 0.3048 + 0.01, true, false), 'shoot');
+});
+
+function drop(hz, initial, duration = 1) {
+  reset();
+  const b = Object.assign(makeBall(), initial);
+  let goals = 0;
+  for (let i = 0; i < hz * duration; i++) step([b], 1 / hz, () => goals++);
+  return { b, goals };
+}
+
+test('1 ms physics is independent of frame rate, with a flexible rim and net', () => {
+  assert.equal(M, 0.624);
+  assert.equal(R, 0.119);
+  assert.equal(HOOP.y, 3.048);
+  assert.equal(HOOP.r - HOOP.rod, 0.2286);
+  const initial = { x: HOOP.x, y: 4, vy: -2, wz: -14 };
+  const a = drop(30, initial);
+  assert.equal(a.goals, 1);
+  assert.deepEqual(drop(60, initial), a);
+  assert.deepEqual(drop(144, initial), a);
+  assert.ok(net.v.some((v) => Math.abs(v) > 0.001));
+  assert.equal(drop(60, { ...initial, x: HOOP.x + 0.7 }).goals, 0);
+  assert.equal(drop(60, { x: HOOP.x, y: 2.94, vy: 4 }, 0.08).goals, 0);
+  drop(1000, { x: HOOP.x + HOOP.r, y: 3.2, vy: -5 }, 0.012);
+  assert.ok(Math.abs(rim.v) > 0);
+});
+
+test('backspin and drag affect flight, glass and floor return the ball', () => {
+  const { b } = drop(1000, { x: -6, y: R + 0.001, vy: -4 }, 0.001);
+  assert.ok(Math.abs(b.vy / 4 - 0.77) < 0.015);
+  assert.ok(drop(1000, { x: -12.9, y: 3.6, vx: -5 }, 0.03).b.vx > 0);
+  const start = { x: -3, y: 3, vx: -6 };
+  const flat = drop(60, start, 0.5).b;
+  assert.ok(Math.abs(flat.vx) < 6);
+  assert.ok(drop(60, { ...start, wz: -18 }, 0.5).b.y > flat.y);
+});
+
+test('a centred release can score and the same launch with lateral error misses', () => {
+  const theta = (52 * Math.PI) / 180;
+  const { sp, w } = aim([-8.4, 2.1, 0], theta, 0.018, 3);
+  const shot = { x: -8.4, y: 2.1, vx: -Math.cos(theta) * sp, vy: Math.sin(theta) * sp, wz: w[2] };
+  assert.equal(drop(60, shot, 2).goals, 1);
+  assert.equal(drop(60, { ...shot, vz: 0.8 }, 2).goals, 0);
 });

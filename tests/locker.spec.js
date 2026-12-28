@@ -89,26 +89,35 @@ for (const mobile of [false, true]) {
       await page.locator('nav [data-open="play"]').click();
       await expect(page.locator('#court canvas')).toBeVisible({ timeout: 10000 });
       await page.locator('.leave').waitFor();
-      await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
       await page.screenshot({ path: testInfo.outputPath('court.png') });
+      // Timestamp the input at its source so a busy WebGL command queue
+      // cannot change the duration between press and release.
+      const client = await page.context().newCDPSession(page);
+      const timestamp = Date.now() / 1000;
       if (mobile) {
         await expect(page.locator('#move')).toBeVisible();
-        const client = await page.context().newCDPSession(page);
         const { x, y, width, height } = await page.locator('#shoot').boundingBox();
         await client.send('Input.dispatchTouchEvent', {
-          type: 'touchStart', touchPoints: [{ x: x + width / 2, y: y + height / 2 }],
+          type: 'touchStart',
+          timestamp,
+          touchPoints: [{ x: x + width / 2, y: y + height / 2 }],
         });
         await page.waitForTimeout(210);
-        await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await client.send('Input.dispatchTouchEvent', {
+          type: 'touchEnd',
+          timestamp: timestamp + 0.21,
+          touchPoints: [],
+        });
       } else {
-        await page.keyboard.down('Space');
-        await page.waitForTimeout(235);
-        await page.keyboard.up('Space');
+        const key = { code: 'Space', key: ' ', windowsVirtualKeyCode: 32 };
+        await client.send('Input.dispatchKeyEvent', { ...key, type: 'keyDown', timestamp });
+        await client.send('Input.dispatchKeyEvent', { ...key, type: 'keyUp', timestamp: timestamp + 0.235 });
       }
       await expect(page.locator('.hint')).toHaveText('Early');
       await expect(page.locator('.game-hud')).toHaveText('0 / 1 made');
       await page.keyboard.down('Space');
-      await expect(page.locator('.hint')).toContainText(/release in green/, { timeout: 20000 });
+      await expect(page.locator('.hint')).toContainText(/release in green|Layup/, { timeout: 20000 });
       await page.keyboard.up('Space');
       await page.locator('.leave').click();
       await expect(page.locator('#court canvas')).toHaveCount(0);
@@ -244,7 +253,7 @@ test('only explicit play starts a session, and both objects can reopen it', asyn
   for (const label of ['Shoot around', 'Play basketball']) {
     const link = page.getByRole('link', { name: label, exact: true });
     await link.click();
-    await expect(page.locator('#court canvas')).toHaveCount(1);
+    await expect(page.locator('#court canvas')).toHaveCount(1, { timeout: 10000 });
     await expect(page.locator('.game-hud')).toHaveText('0 / 0 made');
     await page.goBack();
     await expect(page.locator('canvas')).toHaveCount(0);
@@ -272,7 +281,7 @@ test('closing during import discards the late module', async ({ page }) => {
   await page.waitForLoadState('networkidle');
   await expect(page.locator('canvas')).toHaveCount(0);
   await page.locator('nav [data-open=play]').click();
-  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(page.locator('canvas')).toHaveCount(1, { timeout: 10000 });
   await page.locator('.leave').click();
   await expect(page.locator('canvas')).toHaveCount(0);
 });
@@ -310,4 +319,58 @@ test('artwork targets and mobile dialog scrolling', async ({ page }, testInfo) =
     await page.locator('#detail [data-close]').click();
     await expect(page.locator('#detail')).toBeHidden();
   }
+});
+
+test('select moves by keyboard and swipe, switch modes, and opt in to sound', async ({
+  browser,
+  baseURL,
+}, testInfo) => {
+  const page = await browser.newPage({ baseURL, hasTouch: true, viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.locator('nav [data-open=play]').click();
+  const court = page.locator('#court');
+  await expect(court.locator('canvas')).toBeVisible({ timeout: 10000 });
+  const hint = court.locator('.hint');
+  const meter = court.locator('.meter');
+  await expect(meter).toBeHidden();
+  // Observe short moves even when a software frame takes longer than the polling interval.
+  await page.evaluate(() => {
+    window.moves = [];
+    new MutationObserver(() => window.moves.push(document.querySelector('#court .hint').textContent)).observe(
+      document.querySelector('#court .hint'),
+      { childList: true, subtree: true },
+    );
+  });
+  await page.keyboard.press('Digit1');
+  await expect.poll(() => page.evaluate(() => window.moves)).toContain('Two-step');
+  await expect(hint).toContainText('Hold Shoot');
+  const client = await page.context().newCDPSession(page);
+  const box = await court.locator('#cross').boundingBox();
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await expect(hint).toContainText('↓ Shammgod');
+  await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + 44 }] });
+  await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect.poll(() => page.evaluate(() => window.moves)).toContain('Shammgod');
+  await expect(hint).toContainText('Hold Shoot');
+  const audio = court.locator('.audio');
+  await expect(audio).toHaveText('Sound off');
+  await audio.tap();
+  await expect(audio).toHaveText('Sound on');
+  await court.locator('[data-mode=line]').tap();
+  await expect(court.locator('.points')).toHaveText('FT 1 / 10');
+  await expect(court.locator('#cross')).toBeHidden();
+  await page.keyboard.down('Space');
+  await expect(meter).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('free-throw.png') });
+  await page.keyboard.up('Space');
+  await expect(meter).toBeHidden();
+  await expect(court.locator('.game-hud')).toHaveText('0 / 1 made');
+  await page.keyboard.press('Escape');
+  await expect(court.locator('canvas')).toHaveCount(0);
+  expect(errors).toEqual([]);
+  await page.close();
 });
