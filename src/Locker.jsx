@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import CopyEmail from './components/CopyEmail';
 import PageMeta from './components/PageMeta';
@@ -200,11 +201,39 @@ function Career() {
     </>
   );
 }
+// Native lazy loading fetches a full screen ahead on fast connections.
+// Keep the portrait out of the locker's first transfer and reserve its space.
+function StoryPortrait() {
+  const frame = useRef(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (!window.IntersectionObserver) {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNear(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '40px' });
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, []);
+  const photo = <img src={portrait} width="256" height="223" alt="Caleb Hubbs" />;
+  return (
+    <div ref={frame} className="story-portrait">
+      {near && photo}
+      <noscript>{photo}</noscript>
+    </div>
+  );
+}
+
 function Story() {
   return (
     <section id="story" className="history" aria-labelledby="story-title">
       <div className="history-intro">
-        <img src={portrait} width="256" height="223" loading="lazy" alt="Caleb Hubbs" />
+        <StoryPortrait />
         <small>About me</small>
         <h2 id="story-title">Off the court</h2>
         <p>

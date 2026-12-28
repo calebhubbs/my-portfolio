@@ -745,8 +745,10 @@
   gap: 48px clamp(36px, 7vw, 110px);
   animation: none;
 }
-.locker .history-intro img {
+.locker .story-portrait {
   width: 116px;
+  aspect-ratio: 256/223;
+  overflow: hidden;
   border-radius: 3px;
   margin-bottom: 32px;
 }
@@ -819,6 +821,6 @@
     max-width: 720px;
     row-gap: 40px;
   }
-  .locker .history-intro img { width: 96px; margin-bottom: 24px }
+  .locker .story-portrait { width: 96px; margin-bottom: 24px }
   .locker .history footer { font-size: 13px }
 }

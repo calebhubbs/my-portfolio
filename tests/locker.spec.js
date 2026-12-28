@@ -190,6 +190,10 @@ test('fresh visits stay under 500 KB and do not fetch the game', async ({ browse
     console.log(width, 'px, local response bytes including headers:', bytes);
     expect(requests.some(r => r.url().includes('.chunk.js'))).toBe(false);
     expect(requests.filter(r => r.url().endsWith('room.webp'))).toHaveLength(1);
+    expect(requests.some(r => r.url().endsWith('.jpg'))).toBe(false);
+    await page.locator('.story-link').click();
+    await expect(page.locator('.story-portrait img')).toBeVisible();
+    await expect.poll(() => page.locator('.story-portrait img').evaluate(img => img.naturalWidth)).toBe(256);
     expect(bytes).toBeLessThan(500000);
     await page.close();
   }
@@ -427,8 +431,9 @@ test('the story below the locker is reachable and route metadata follows navigat
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
   const graph = page.locator('script[type="application/ld+json"]');
   await expect(graph).toHaveCount(1);
-  await expect(graph).toContainText('TechArticle');
+  const entityType = () => graph.evaluate((el) => JSON.parse(el.textContent)['@type']);
+  await expect.poll(entityType).toBe('TechArticle');
   await page.goBack();
   await expect(graph).toHaveCount(1);
-  await expect(graph).toContainText('ProfilePage');
+  await expect.poll(entityType).toBe('ProfilePage');
 });
