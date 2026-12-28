@@ -216,7 +216,7 @@ function StoryPortrait() {
         setNear(true);
         observer.disconnect();
       }
-    }, { rootMargin: '40px' });
+    });
     observer.observe(frame.current);
     return () => observer.disconnect();
   }, []);
