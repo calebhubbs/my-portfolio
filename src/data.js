@@ -28,12 +28,14 @@ export const SPLITS = [
   {
     year: '2020',
     role: 'B.A. Business Administration',
+    clipboardTitle: 'B.A. Business',
     org: 'Southern Nazarene University',
     summary: "Dean's Scholar and student mentor. Graduated into COVID, then learned to code.",
   },
   {
     year: '2018',
     role: 'Great American Conference champions',
+    clipboardTitle: 'GAC Champions',
     org: "SNU men's basketball",
     summary:
       'Two seasons of college basketball. It taught me discipline and how to keep going when things got hard.',

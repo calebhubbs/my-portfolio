@@ -177,6 +177,17 @@
   opacity: 0;
   background: radial-gradient(ellipse, #ffcb822c, transparent 72%);
 }
+.locker .clipboard {
+  width: 100%;
+  height: 100%;
+  font-family: Archivo, sans-serif;
+  pointer-events: none;
+  transition: filter 0.2s;
+}
+.locker :is(.hot:hover, .hot:focus-visible) .clipboard,
+.locker .home:has(#nav-career:is(:hover, :focus-visible)) .clipboard {
+  filter: brightness(1.12) drop-shadow(0 0 6px #ffbe7740);
+}
 .locker .hot span {
   position: absolute;
   left: 50%;
@@ -241,6 +252,12 @@
   place-items: center;
   background: #151a22;
 }
+.locker .detail-print {
+  display: contents;
+}
+.locker .detail-print figcaption {
+  display: none;
+}
 .locker .visual img {
   width: 100%;
   height: 100%;
@@ -266,8 +283,46 @@
 .locker .visual[data-for='running'] img {
   object-fit: contain;
 }
+.locker .visual[data-for='career'] {
+  background:
+    radial-gradient(ellipse at 45% 25%, #ffc68922, #15080594),
+    var(--room-image) 54.3% 82% / 1300% auto;
+}
+.locker .visual[data-for='career'] .detail-print {
+  position: relative;
+  display: block;
+  width: min(89%, 112svh);
+  margin: 0;
+  padding: 1.8% 1.8% 0;
+  background: linear-gradient(115deg, #fff4df, #efdbbd);
+  box-shadow: 1px 3px 4px #1909008c, 4px 18px 36px #19090099;
+  transform: rotate(-2deg);
+}
+.locker .visual[data-for='career'] .detail-print::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -28%);
+  width: clamp(13px, 4%, 32px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, #ffe2a1, #b97936 42%, #61391c 80%);
+  box-shadow: inset 0 1px 1px #fff7ce, 1px 3px 4px #291300a6;
+}
 .locker .visual[data-for='career'] img {
-  object-position: 50% 50%;
+  display: block;
+  height: auto;
+  animation: none;
+}
+.locker .visual[data-for='career'] figcaption {
+  display: block;
+  padding: 2.2% 0 2.6%;
+  color: #412919;
+  font: 550 clamp(15px, 1.45vw, 30px)/1.25 Literata, Georgia, serif;
+  font-style: italic;
+  text-align: center;
 }
 .locker .sheet {
   position: relative;
@@ -543,6 +598,13 @@
   }
   .locker .visual {
     height: 32svh;
+  }
+  .locker .visual[data-for='career'] {
+    height: auto;
+    padding-block: clamp(24px, 6vw, 42px);
+  }
+  .locker .visual[data-for='career'] .detail-print {
+    width: min(89%, 640px);
   }
   .locker .visual img {
     object-position: center 42%;

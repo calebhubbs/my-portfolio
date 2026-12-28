@@ -56,6 +56,45 @@ const objects = [
   ['play', 'Shoot around', [61, 13, 33, 25], [55, 2, 43, 26]],
   ['play', 'Play basketball', [33, 66, 18, 21], [50, 62, 29, 27]],
 ];
+function careerTitle(role) {
+  return role.replace(/^(Staff|Senior|Associate) Software /, '$1 ');
+}
+
+// The paper is slightly skewed under the metal clip in the desktop artwork.
+function CareerClipboard() {
+  return (
+    <svg className="clipboard" viewBox="0 0 160 190" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="clipboard-paper" x1="0" y1="0" x2=".34" y2="1">
+          <stop stopColor="#c6a080" />
+          <stop offset=".15" stopColor="#e1c1a3" />
+          <stop offset="1" stopColor="#eed0ae" />
+        </linearGradient>
+      </defs>
+      <g transform="matrix(1 .018 -.12 1 26 22)" fill="#302118">
+        <rect width="103" height="138" fill="url(#clipboard-paper)" />
+        <text x="7" y="21" fontSize="17" fontWeight="850">Career</text>
+        {SPLITS.map(({ year, role, clipboardTitle }, i) => (
+          <g key={year} transform={`translate(7 ${34 + i * 11})`} fontSize="7.3" fontWeight="650">
+            <text fill="#71523e">{year}</text>
+            <text x="21">{clipboardTitle || careerTitle(role)}</text>
+            <path d="M0 3.5h89" stroke="#93684b" strokeWidth=".5" opacity=".48" />
+          </g>
+        ))}
+        <g fill="none" stroke="#573e2e" strokeWidth="1.3" strokeLinecap="round">
+          <circle cx="15" cy="119" r="3" />
+          <circle cx="34" cy="104" r="3" />
+          <circle cx="62" cy="104" r="3" />
+          <circle cx="87" cy="117" r="3" />
+          <path d="M20 119q13 7 28 3m-5 -3 6 3-5 4" />
+          <path d="M29 123Q48 84 76 121" strokeDasharray="3 3" />
+          <path d="M25 124l6 6m0-6-6 6m22-19 6 6m0-6-6 6m26 6 6 6m0-6-6 6" stroke="#a04b2b" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 function Hotspot({ item: [id, name, wide, small] }) {
   const rect = (r, prefix) =>
     Object.fromEntries((r || wide).map((v, i) => ['--' + prefix + 'xywh'[i], v + '%']));
@@ -67,7 +106,7 @@ function Hotspot({ item: [id, name, wide, small] }) {
       className={'hot ' + (!small ? 'wide' : '')}
       style={{ ...rect(wide, 'd'), ...rect(small, 'm') }}
     >
-      <span>{name}</span>
+      {id === 'career' ? <CareerClipboard /> : <span>{name}</span>}
     </Open>
   );
 }
@@ -138,10 +177,7 @@ function Career() {
             <>
               <span>{year}</span>
               <b>
-                {role
-                  .replace('Staff Software', 'Staff')
-                  .replace('Senior Software', 'Senior')
-                  .replace('Associate Software', 'Associate')}
+                {careerTitle(role)}
                 <em>{org}</em>
               </b>
             </>
@@ -227,7 +263,10 @@ export default function Locker() {
       <dialog onCancel={close} id="detail" aria-labelledby="active-heading">
         <div className="spread">
           <div className="visual" style={{ '--room-image': 'url(/images/room.webp)' }}>
-            <img alt="" id="detail-photo" />
+            <figure className="detail-print">
+              <img alt="" id="detail-photo" />
+              <figcaption>The YouVersion team</figcaption>
+            </figure>
           </div>
           <div className="sheet">
             <div className="tools">

@@ -89,13 +89,12 @@ export default function AboutPage() {
             src={basketball1}
             alt="Cutting down the nets after the conference championship"
             caption="Cutting down the nets"
-            imgClassName="aspect-[3/2] object-cover"
+            imgClassName="sm:aspect-video object-cover object-top"
           />
           <Photo
             src={basketball2}
             alt="The Southern Nazarene men's basketball team with the 2018 Great American Conference trophy"
             caption="2018 Great American Conference champions"
-            imgClassName="aspect-[3/2] object-cover"
           />
         </div>
 

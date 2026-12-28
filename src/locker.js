@@ -95,7 +95,7 @@ export function useLocker() {
       panel.hidden = false;
       dialog.querySelector('.all').hidden = !id.startsWith('p');
       const art = dialog.querySelector('#detail-photo');
-      art.parentElement.dataset.for = id;
+      art.closest('.visual').dataset.for = id;
       if (art.getAttribute('src') !== panel.dataset.art) art.src = panel.dataset.art;
       dialog.showModal();
       dialog.querySelector('.sheet').scrollTop = 0;

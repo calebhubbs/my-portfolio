@@ -374,3 +374,40 @@ test('select moves by keyboard and swipe, switch modes, and opt in to sound', as
   expect(errors).toEqual([]);
   await page.close();
 });
+
+test('career clipboard stays readable and the team print keeps the full photo', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const clipboard = page.locator('#object-career');
+  const photo = page.locator('#detail-photo');
+  for (const [width, height] of [[1440, 840], [1024, 768], [1920, 820], [768, 1024], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    const desktop = width > 760 && width / height > 1.1;
+    const opener = desktop ? clipboard : page.locator('#nav-career');
+    if (desktop) {
+      await clipboard.hover();
+      await expect(clipboard.locator('svg')).toBeVisible();
+      await expect(clipboard).toContainText('Staff Engineer');
+      await expect(clipboard).toContainText('GAC Champions');
+      await expect(clipboard.locator('span')).toHaveCount(0);
+      await page.screenshot({ path: testInfo.outputPath('locker-' + width + '.png') });
+    } else {
+      await expect(clipboard).toBeHidden();
+    }
+    await opener.click();
+    await expect(page.locator('#active-heading')).toHaveText('Career');
+    const size = await photo.evaluate(async img => {
+      await img.decode();
+      return {
+        ratio: img.clientWidth / img.clientHeight,
+        natural: img.naturalWidth / img.naturalHeight,
+      };
+    });
+    expect(Math.abs(size.ratio - size.natural)).toBeLessThan(.01);
+    await expect(photo).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText('The YouVersion team')).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('team-' + width + '.png') });
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+  }
+});
