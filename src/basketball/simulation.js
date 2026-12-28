@@ -392,16 +392,31 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
       a = Math.abs(err),
       w = g.green,
       ok = a <= w;
-    const aim = PH.aim(p, (th * PI) / 180, ok ? 0.018 : 0.03, g.mode === 'line' ? 3 : 2.6);
-    // timing decides how far off the push is; the rest is ordinary human scatter, the size measured in real shooters, worse when moving or gassed
-    const k = ok
-        ? (err / w) * 0.0014
-        : Math.sign(err) * (0.005 + Math.min(0.15, (a - w) * 0.19 + (a - w) ** 2 * 1.6)),
-      s = (ok ? 0.15 : 1 + ss(6.7, 12.5, D) * 1.3) * (1 + speed() * 0.28 + (1 - g.fuel) * 0.7),
-      sp = aim.sp * (1 + k) + gauss(0.086) * s,
-      an = ((th + gauss(1.3) * s) * PI) / 180,
-      az = (gauss(0.9) * s * PI) / 180,
-      c = Math.cos(az),
+    // Vary the push and direction even at the sweet spot. Express green
+    // scatter in metres at the rim so long shots stay controllable.
+    const strain = 1 + speed() * 0.28 + (1 - g.fuel) * 0.7,
+      line = g.mode === 'line',
+      spin = line ? 3 : 2.6;
+    let aim, sp, an, az;
+    if (ok) {
+      const timing = err / w,
+        spread = Math.min(1.25, strain) * (1 + 0.12 * Math.abs(timing)),
+        range = line ? 0.043 : 0.078,
+        depth = 0.006 + range * (0.27 * timing + Math.tanh(gauss(1.15)) * spread);
+      an = ((th + gauss(0.24) * strain) * PI) / 180;
+      aim = PH.aim(p, an, depth, spin);
+      sp = aim.sp;
+      az = Math.atan2(0.055 * Math.tanh(gauss(0.75)) * spread, D);
+    } else {
+      const excess = a - w,
+        k = Math.sign(err) * (0.005 + Math.min(0.15, excess * 0.19 + excess ** 2 * 1.6)),
+        s = (1 + ss(6.7, 12.5, D) * 1.3) * strain;
+      aim = PH.aim(p, (th * PI) / 180, 0.03, spin);
+      sp = aim.sp * (1 + k) + gauss(0.086) * s;
+      an = ((th + gauss(1.3) * s) * PI) / 180;
+      az = (gauss(0.9) * s * PI) / 180;
+    }
+    const c = Math.cos(az),
       n = Math.sin(az),
       ux = aim.ux * c - aim.uz * n,
       uz = aim.uz * c + aim.ux * n;
@@ -507,7 +522,6 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
         dunk,
         fire: g.fire,
         lit: g.fire && !was,
-        clean: !b.touch,
         say: dunk ? DUNKS[style].say : '',
       });
     } else {

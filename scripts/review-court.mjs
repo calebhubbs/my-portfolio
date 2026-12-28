@@ -13,13 +13,14 @@ import {WebGLRenderer} from 'three';
 import {createArena} from './src/basketball/arena.js';
 import {makeGame} from './src/basketball/simulation.js';
 import {Sound} from './src/basketball/audio.js';
+import {HOOP} from './src/basketball/physics.mjs';
 window.setup=()=>{
 const canvas=document.querySelector('canvas');
 const renderer=new WebGLRenderer({canvas});
 const view=createArena(canvas,false,false,renderer,true);
 view.resize();
 const g=makeGame({...view,Sound,onEnd(){},onScore(){},fx:view.effect});
-window.court={g,view,canvas};
+window.court={g,view,canvas,HOOP};
 return view.player.ready;
 };
 `,
@@ -50,7 +51,9 @@ try {
     const { image, log } = await page.evaluate(
       ([name, close]) => {
         const [action, frame] = name.split('-');
-        const { view, g, canvas } = window.court;
+        const { view, g, canvas, HOOP } = window.court;
+        const basket = action === 'rim' || action === 'net';
+        const random = Math.random;
         const sheet = document.createElement('canvas');
         sheet.width = 1200;
         sheet.height = 225 * 3;
@@ -86,7 +89,7 @@ try {
           ? Number(frame)
           : action === 'cut' || action === 'drive'
             ? 25
-            : action === 'rim'
+            : basket
               ? 90
               : action === 'run'
                 ? 7
@@ -101,7 +104,7 @@ try {
               : 4
             : action === 'fake'
               ? 3
-              : action === 'rim'
+              : basket
                 ? 2
                 : action === 'run'
                   ? 4
@@ -117,10 +120,22 @@ try {
           }
           if (i === 30 && action === 'drive') g.cross('twoStep');
           if (i === 4 && action === 'fake') g.release(65);
-          if (i === 26 && !dunk && !handle) g.release(425.6);
+          if (i === 26 && !dunk && !handle) {
+            // Repeat release variations for close-up reviews of two different entries.
+            if (basket) {
+              let seed = (action === 'rim' ? 3 : 1) * 47099;
+              Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            }
+            g.release(425.6);
+          }
           step();
           if (i < start || (i - start) % stride) continue;
-          if (close) {
+          if (close && basket) {
+            const c = view.cam;
+            c.position.set(HOOP.x + 0.75, HOOP.y - 0.32, 2.6);
+            c.lookAt(HOOP.x, HOOP.y - 0.22, 0);
+            c.fov = 21;
+          } else if (close) {
             // Follow the player for close inspection. The game uses the broadcast camera.
             const p = view.player.root.pos,
               c = view.cam;
@@ -133,8 +148,9 @@ try {
           const n = log.length;
           ctx.drawImage(canvas, (n % 3) * 400, Math.floor(n / 3) * 225, 400, 225);
           const b = g.balls[0];
-          log.push([i, g.state, ...[b.x, b.y, b.z].map((x) => +x.toFixed(2))]);
+          log.push([i, g.state, ...[b.x, b.y, b.z].map((x) => +x.toFixed(2)), b.touch]);
         }
+        Math.random = random;
         return { image: sheet.toDataURL('image/jpeg', 0.91), log };
       },
       [name, close],

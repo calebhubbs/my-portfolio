@@ -45,12 +45,14 @@ The left-handed jumper lifts the ball above the brow, separates the guide hand a
 
 The shoulder socket rises with the arm, the elbow keeps its bend direction between samples, and forearm rotation is separate from wrist bend. The rig draws on [scapular motion during arm elevation](https://pubmed.ncbi.nlm.nih.gov/40845626/) and [elbow anatomy](https://pmc.ncbi.nlm.nih.gov/articles/PMC5821063/). The free arm follows the captured stride, and the outside leg absorbs the change of direction before the player pushes off. References include [arm swing during running](https://pubmed.ncbi.nlm.nih.gov/19181900/), [basketball bounce timing](https://pubmed.ncbi.nlm.nih.gov/20499557/) and [braking during cuts](https://pmc.ncbi.nlm.nih.gov/articles/PMC10895398/).
 
+The 43 cm net uses 12 attachment loops and a stiffer upper section, following [FIBA Basketball Equipment §1.3](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-official-basketball-rules-and-basketball-equipment.pdf#page=10). Friction between the spinning ball and the knots transfers momentum in both directions. The lower rows can spread, lift, swing back and settle. Even well-timed releases have small variations in angle, depth and direction. The variation is tuned for play, informed by [research on free-throw release variability](https://pubmed.ncbi.nlm.nih.gov/20552519/). The ball's contacts determine whether a make is clean.
+
 ### Checking gameplay
 
 - `pnpm test:motion` samples the skinned joints at 120 Hz in Chromium. It checks arm rotation, elbow and wrist limits, wrist separation, torso lean on the Shammgod and the left-handed release.
 - `node scripts/review-court.mjs --close jump-21 run cut-30 drive twoStep shammgod` writes close-ups to `node_modules/.cache/motion-review/`. A frame suffix selects nine consecutive frames at 60 Hz.
-
-- `pnpm test:court` runs eight accelerated minutes of simulated play in Chromium, followed by a ten-shot round and targeted checks. It exercises the player rig, camera framing, physics and rules without drawing each frame. Its timings measure game time, not device frame rate.
+- `node scripts/review-court.mjs --close net-95 rim-95 net-104 rim-104` compares clean entry, rim contact and the following net motion at the same release timing.
+- `pnpm test:court` runs eight accelerated minutes of simulated play in Chromium, followed by a ten-shot round and targeted checks. It exercises the player rig, camera framing, physics and rules without drawing each frame. Its timings measure game time, not device frame rate. Run `pnpm test:court --sweep` for 120 releases at each of six distances and counts of clean makes, rim makes, glass makes and misses.
 - `pnpm review:court` renders action sequences to `node_modules/.cache/court-review/`. For nine consecutive frames beginning at frame 14, run `node scripts/review-court.mjs twoStep-14`. The review harness can select a dunk style for inspection. Scoring still goes through the normal physics.
 - `pnpm test:e2e` uses the built site and checks the visible interface with keyboard and emulated touch input.
 

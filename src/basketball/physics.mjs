@@ -110,7 +110,10 @@ function rimStep(h) {
 const s = HOOP,
   boxes = [
     [-s.board - 0.05, 2.896, -0.915, -s.board, 3.963, 0.915, 0.74, 0.55, 'glass'],
-    [-s.board, s.y - 0.13, -0.1, s.x - 0.2286 - 0.02, s.y + 0.004, 0.1, 0.6, 0.6, 'rim'],
+    // A thin connection at the ring. The deep part of the hinge sits back
+    // against the glass, clear of the path through the back of the net.
+    [-s.board, s.y - 0.024, -0.1, s.x - 0.24, s.y + 0.004, 0.1, 0.6, 0.6, 'rim'],
+    [-s.board, s.y - 0.13, -0.1, s.x - 0.316, s.y, 0.1, 0.6, 0.6, 'rim'],
     [-15.66, 0.075, -0.5, -15.38, 1.825, 0.5, 0.45, 0.7, 'pad'],
     [-17.55, 0.04, -0.63, -15.6, 0.89, 0.63, 0.45, 0.7, 'pad'],
   ];
@@ -255,9 +258,13 @@ function fly(b, h) {
   b.z += b.vz * h;
 }
 
-// ---- the net: 12 loops of cord, 7 rows. Cords pull but never push, and whatever they pull on the ball, the ball feels
+// ---- 12 fixed loops, a semi-rigid neck and a tapered, open skirt.
+// FIBA Basketball Equipment §1.3. The spring and damping coefficients are
+// tuned for this mesh and its 1 ms step, not measured material properties.
 const N = 12,
-  Q = 6,
+  radius = [0.2286, 0.169, 0.131, 0.102, 0.082, 0.076, 0.087],
+  Q = radius.length - 1,
+  widths = radius.map((r) => 2 * r * Math.sin(Math.PI / N)),
   NB = [],
   NL = [],
   SEG = [];
@@ -267,7 +274,7 @@ const N = 12,
     for (let i = 0; i < N; i++) {
       const a = ((i + (j % 2) * 0.5) / N) * Math.PI * 2,
         k = j / Q,
-        r = 0.2286 * (1 - 0.56 * Math.pow(k, 0.62)) + (k > 0.85 ? 0.008 : 0);
+        r = radius[j];
       NB.push(Math.cos(a) * r, -k * 0.43, Math.sin(a) * r);
     }
   for (let j = 0; j < Q; j++)
@@ -277,7 +284,7 @@ const N = 12,
     }
   for (const [a, b] of SEG)
     NL.push(
-      1.03 * Math.hypot(NB[a * 3] - NB[b * 3], NB[a * 3 + 1] - NB[b * 3 + 1], NB[a * 3 + 2] - NB[b * 3 + 2]),
+      1.012 * Math.hypot(NB[a * 3] - NB[b * 3], NB[a * 3 + 1] - NB[b * 3 + 1], NB[a * 3 + 2] - NB[b * 3 + 2]),
     );
 }
 const NN = NB.length / 3,
@@ -289,18 +296,18 @@ export const net = {
   seg: SEG,
   busy: 1,
 };
-const KS = [0, 46, 26, 16, 13, 12, 11];
+const KS = [0, 105, 20, 4, 1.1, 0.6, 0.46];
 function netStep(balls, h) {
   const p = net.p,
     v = net.v,
     f = net.f;
-  f.fill(0);
   let near = false;
   for (const b of balls)
     if (!b.held || b.y > 2.4) if (Math.hypot(b.x - s.x, b.z) < 0.5 && b.y > 2.35 && b.y < 3.35) near = true;
   if (near) net.busy = 1.6;
   if (net.busy <= 0) return;
   net.busy -= h;
+  f.fill(0);
   for (let i = 0; i < N; i++) {
     const n = i * 3;
     const d = s.x + NB[n] - s.hinge;
@@ -310,11 +317,11 @@ function netStep(balls, h) {
   for (let n = N; n < NN; n++) {
     const r = Math.floor(n / N),
       k = KS[r],
-      c = 0.055 + 0.004 * r,
+      c = 0.031 + 0.1 / (r * r),
       i = n * 3,
       dy = -rim.th * (s.x + NB[i] - s.hinge);
     f[i] = -k * (p[i] - NB[i]) - c * v[i];
-    f[i + 1] = -k * (p[i + 1] - NB[i + 1] - dy) - c * v[i + 1];
+    f[i + 1] = -(k + 1.15) * (p[i + 1] - NB[i + 1] - dy) - c * v[i + 1];
     f[i + 2] = -k * (p[i + 2] - NB[i + 2]) - c * v[i + 2];
   }
   for (let q = 0; q < SEG.length; q++) {
@@ -329,8 +336,8 @@ function netStep(balls, h) {
       uy = dy / l,
       uz = dz / l,
       F =
-        820 * (l - NL[q]) +
-        0.16 * ((v[b] - v[a]) * ux + (v[b + 1] - v[a + 1]) * uy + (v[b + 2] - v[a + 2]) * uz);
+        1120 * (l - NL[q]) +
+        0.5 * ((v[b] - v[a]) * ux + (v[b + 1] - v[a + 1]) * uy + (v[b + 2] - v[a + 2]) * uz);
     if (F <= 0) continue;
     f[a] += F * ux;
     f[a + 1] += F * uy;
@@ -339,13 +346,35 @@ function netStep(balls, h) {
     f[b + 1] -= F * uy;
     f[b + 2] -= F * uz;
   }
+  // A diamond knot transmits tension around the opening as it spreads.
+  // Couple adjacent knots so the whole skirt follows a glancing impact.
+  for (let n = N; n < NN; n++) {
+    const a = n * 3,
+      b = (n % N === N - 1 ? n - N + 1 : n + 1) * 3,
+      dx = p[b] - p[a],
+      dy = p[b + 1] - p[a + 1],
+      dz = p[b + 2] - p[a + 2],
+      length = Math.hypot(dx, dy, dz) || 1e-6,
+      rest = widths[Math.floor(n / N)],
+      rate = ((v[b] - v[a]) * dx + (v[b + 1] - v[a + 1]) * dy + (v[b + 2] - v[a + 2]) * dz) / length,
+      pull = (55 * (length - rest) + 0.27 * rate) / length;
+    f[a] += pull * dx;
+    f[a + 1] += pull * dy;
+    f[a + 2] += pull * dz;
+    f[b] -= pull * dx;
+    f[b + 1] -= pull * dy;
+    f[b + 2] -= pull * dz;
+  }
   if (near)
     for (const b of balls) {
       const bx = b.x - s.x,
         by = b.y - s.y,
         bz = b.z;
       if (Math.hypot(bx, bz) > 0.5 || by < -0.62 || by > 0.2) continue;
-      let gx = 0,
+      let tx = 0,
+        ty = 0,
+        tz = 0,
+        gx = 0,
         gy = 0,
         gz = 0;
       for (let n = N; n < NN; n++) {
@@ -363,9 +392,9 @@ function netStep(balls, h) {
         p[i] = bx + nx * lim;
         p[i + 1] = by + ny * lim;
         p[i + 2] = bz + nz * lim;
-        let ux = v[i] - b.vx,
-          uy = v[i + 1] - b.vy,
-          uz = v[i + 2] - b.vz;
+        let ux = v[i] - b.vx - R * (b.wy * nz - b.wz * ny),
+          uy = v[i + 1] - b.vy - R * (b.wz * nx - b.wx * nz),
+          uz = v[i + 2] - b.vz - R * (b.wx * ny - b.wy * nx);
         const un = ux * nx + uy * ny + uz * nz;
         if (un < 0) {
           v[i] -= un * nx;
@@ -388,13 +417,17 @@ function netStep(balls, h) {
           f[i + 2] -= fn * nz;
           const t = Math.hypot(ux, uy, uz);
           if (t > 0.02) {
-            const q = Math.min(0.7 * -fn, ((t * NM) / h) * 0.5) / t;
+            const q = Math.min(0.24 * -fn, ((t * NM) / h) * 0.5) / t;
             f[i] -= ux * q;
             f[i + 1] -= uy * q;
             f[i + 2] -= uz * q;
             gx += ux * q;
             gy += uy * q;
             gz += uz * q;
+            // Friction acts at the surface. Apply its moment to the ball.
+            tx += R * q * (ny * uz - nz * uy);
+            ty += R * q * (nz * ux - nx * uz);
+            tz += R * q * (nx * uy - ny * ux);
           }
         }
       }
@@ -402,10 +435,9 @@ function netStep(balls, h) {
         b.vx += (gx / M) * h;
         b.vy += (gy / M) * h;
         b.vz += (gz / M) * h;
-        const d = 1 - Math.min(0.02, Math.hypot(gx, gy, gz) * h * 0.1);
-        b.wx *= d;
-        b.wy *= d;
-        b.wz *= d;
+        b.wx += tx * SPIN * h;
+        b.wy += ty * SPIN * h;
+        b.wz += tz * SPIN * h;
       }
     }
   for (let n = N; n < NN; n++) {

@@ -41,7 +41,8 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 try {
   const page = await browser.newPage();
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
-  const report = await page.evaluate(() => {
+  const count = process.argv.includes('--sweep') ? 120 : 24;
+  const report = await page.evaluate((samples) => {
     let seed = 9;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     Math.random = random;
@@ -70,9 +71,12 @@ try {
       },
       onScore(s, ok) {
         if (ok === null) return;
-        const record = (results.shots[kind] ??= { made: 0, attempts: 0 });
+        const record = (results.shots[kind] ??= { made: 0, attempts: 0, clean: 0, contact: 0 });
         record.attempts++;
-        if (ok) record.made++;
+        if (ok) {
+          record.made++;
+          record[g.balls[0].touch ? 'contact' : 'clean']++;
+        }
         streak = ok ? streak + 1 : 0;
         if (s.streak !== streak || s.fire !== streak >= 3) results.errors.push('streak');
       },
@@ -254,8 +258,30 @@ try {
       )
         results.errors.push('landing ' + style);
     }
+    // Replay identical input across several distances. Reset the random
+    // stream at release to compare the same scatter samples at each spot.
+    results.perfect = {};
+    for (const d of ['line', 4.4, 5.5, 7.4, 10, 12.73]) {
+      const mix = { clean: 0, rim: 0, glass: 0, miss: 0 };
+      for (let i = 1; i <= samples; i++) {
+        seed = i * 47099;
+        drill.take(d === 'line' ? 'line' : 'free');
+        if (d !== 'line') drill.put(-12.73 + d, 0);
+        for (let j = 0; j < 110; j++) drill.step(1 / 120);
+        drill.press(0);
+        for (let j = 0; j < 51; j++) drill.step(1 / 120);
+        seed = i * 47099;
+        drill.release(425.6);
+        for (let j = 0; j < 550 && drill.last === null; j++) drill.step(1 / 120);
+        if (drill.last === null) results.errors.push('unresolved shot at ' + d);
+        const ball = drill.balls[0];
+        mix[!drill.last ? 'miss' : ball.glass ? 'glass' : ball.touch ? 'rim' : 'clean']++;
+      }
+      results.perfect[d] = mix;
+      if (!mix.clean || !mix.rim || mix.miss > samples * 0.1) results.errors.push('release mix at ' + d);
+    }
     return results;
-  });
+  }, count);
   console.log(JSON.stringify(report, null, 2));
   if (report.errors.length || report.stuck.length || report.frames !== 28800) process.exitCode = 1;
 } finally {

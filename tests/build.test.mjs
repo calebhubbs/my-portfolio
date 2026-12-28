@@ -69,6 +69,36 @@ test('1 ms physics is independent of frame rate, with a flexible rim and net', (
   assert.ok(Math.abs(rim.v) > 0);
 });
 
+test('a clean angled entry pulls the lower net along, releases the ball and settles', () => {
+  reset();
+  const rest = net.p.slice();
+  const ball = Object.assign(makeBall(), {
+    x: HOOP.x + 0.067, y: HOOP.y + 0.1, vx: -4.3, vy: -4.8, wz: -17,
+  });
+  const skirt = net.p.length - 12 * 3;
+  let goals = 0, sweep = 0, returnSwing = 0, lift = 0;
+  for (let ms = 0; ms < 1000; ms++) {
+    step([ball], 0.001, () => goals++);
+    let x = 0, y = 0;
+    for (let i = skirt; i < net.p.length; i += 3) {
+      x += (net.p[i] - rest[i]) / 12;
+      y += (net.p[i + 1] - rest[i + 1]) / 12;
+    }
+    sweep = Math.min(sweep, x);
+    lift = Math.max(lift, y);
+    if (ms > 200) returnSwing = Math.max(returnSwing, x);
+    if (ms === 199) {
+      assert.equal(goals, 1);
+      assert.equal(ball.touch, 0);
+      assert.ok(ball.y < HOOP.y - 0.43 - R && ball.vy < 0, 'ball clears the skirt');
+      assert.ok(Math.abs(ball.vx) < 3, 'net absorbs horizontal momentum');
+    }
+  }
+  assert.ok(sweep < -0.08 && lift > 0.06 && returnSwing > 0.01);
+  assert.ok(net.p.every((v, i) => Math.abs(v - rest[i]) < 0.01), 'knots settle');
+  assert.equal(goals, 1);
+});
+
 test('backspin and drag affect flight, glass and floor return the ball', () => {
   const { b } = drop(1000, { x: -6, y: R + 0.001, vy: -4 }, 0.001);
   assert.ok(Math.abs(b.vy / 4 - 0.77) < 0.015);

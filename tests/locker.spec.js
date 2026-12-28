@@ -160,6 +160,10 @@ test('a centered release scores and updates the counter', async ({ page }) => {
   await expect(page.locator('#court canvas')).toBeVisible({ timeout: 10000 });
   // Simulate exactly 430 ms of input even on a slow software renderer.
   await page.evaluate(() => {
+    // Hold release variance repeatable for this single shot. The court bot
+    // samples a full range of releases through the same physics.
+    let seed = 47099;
+    Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const t = performance.now();
     for (const [name, stamp] of [
       ['keydown', t],

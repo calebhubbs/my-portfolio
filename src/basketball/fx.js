@@ -303,10 +303,10 @@ export function makeFx(scene, { player, mobile, reduce, rim }) {
     shot() {
       tb.clear();
     },
-    score({ dunk, fire, lit, clean }) {
+    score({ dunk, fire, lit }) {
       const p = pp.copy(rim);
       p.y -= 0.45;
-      if (!dunk) sparks(p, fire ? 26 : clean ? 12 : 7, 2.6, fire ? HOT : [6.13, 1.25, 1.11]);
+      if (fire && !dunk && !reduce) sparks(p, 26, 2.6, HOT);
       if (lit) {
         sparks(rim, 50, 6);
         burst.go(rim, 1.5, 0.42, [3.27, 1.57, 1.11]);

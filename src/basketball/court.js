@@ -184,7 +184,8 @@ export function buildHoop(scene, s) {
   for (const z of [-w - 0.03, w + 0.03]) rb(bx, y0 + 0.16, z, 0.09, 0.38, 0.06, pad, 0.2);
   for (const z of [-0.305, 0.305]) rb(bx - 0.012, 3.28, z, 0.02, 0.457, 0.05, white, 0.3);
   for (const y of [3.075, 3.51]) rb(bx - 0.012, y, 0, 0.02, 0.05, 0.66, white, 0.3);
-  rb(13.03, RIM_Y - 0.05, 0, 0.14, 0.16, 0.2, lin('#d8481c'), 0.5);
+  rb(13.038, RIM_Y - 0.01, 0, 0.136, 0.028, 0.2, lin('#d8481c'), 0.5);
+  rb(13.076, RIM_Y - 0.065, 0, 0.06, 0.13, 0.2, lin('#d8481c'), 0.5);
   rb(12.98, RIM_Y - 0.005, 0.09, 0.1, 0.016, 0.02, lin('#d8481c'), 0.5);
   // shot clock box
   const solid = b.mesh(solidMat());
