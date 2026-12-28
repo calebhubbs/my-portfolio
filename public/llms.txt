@@ -16,7 +16,8 @@ Stack: Next.js, React, React Native, TypeScript, Flutter, Stripe.
 
 ## Pages
 
-- [Homepage](https://www.calebhubbs.com/): Career timeline, selected work with results, how Caleb works, and how to get in touch.
+- [Homepage](https://www.calebhubbs.com/): Explore the locker, projects, personal story and contact information.
+- [Text version](https://www.calebhubbs.com/text/): Career timeline, selected work with results, how Caleb works, and how to get in touch.
 - [Rebuilding Bible.com](https://www.calebhubbs.com/work/rebuilding-bible-com): Case study on the move to Next.js and the App Router. Mobile Lighthouse 40 to 90+, server responses 35% faster, CI 30% faster and 40% cheaper.
 - [My Life So Far](https://www.calebhubbs.com/about): The longer personal story, from college basketball to a semester in San Diego to a coding bootcamp and becoming a tech lead at YouVersion.
 

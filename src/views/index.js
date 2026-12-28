@@ -2,58 +2,29 @@
  *   Copyright (c) 2024
  *   All rights reserved.
  */
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import PageMeta from '../components/PageMeta';
 
 import SiteHeader from '../components/SiteHeader';
 import { EMAIL, EXTERNAL_LINK_PROPS, GITHUB_URL, LINKEDIN_URL } from '../utils/links';
 
-// Career timeline. "Splits" is a running term: the time logged at each mile marker.
-const SPLITS = [
-  { year: '2026', role: 'Staff Software Engineer', org: 'YouVersion', summary: 'Tech lead for Bible.com, from the Next.js front end to the services behind it.' },
-  { year: '2024', role: 'Senior Software Engineer', org: 'YouVersion', summary: 'Tech lead for Generosity. Owned giving from the APIs to the Android app and the web.' },
-  { year: '2023', role: 'Software Engineer', org: 'YouVersion', summary: 'Moved Bible.com to Next.js and TypeScript. Built giving into the web and the Bible App.' },
-  { year: '2022', role: 'Associate Software Engineer', org: 'YouVersion', summary: 'Joined after a coding bootcamp. Worked on Flutter services for 10M+ daily users.' },
-  { year: '2020', role: 'B.A. Business Administration', org: 'Southern Nazarene University', summary: "Dean's Scholar and student mentor. Graduated into COVID, then learned to code." },
-  { year: '2018', role: 'Great American Conference champions', org: "SNU men's basketball", summary: 'Two seasons of college basketball. It taught me discipline and how to keep going when things got hard.' },
-];
-
-// Only entries with a written case study get a `path`; the rest show without a link.
-const WORK = [
-  { when: '2023 to 2026', title: 'Rebuilding Bible.com', path: '/work/rebuilding-bible-com', summary: 'From a legacy JavaScript and Ruby codebase to Next.js, then to the App Router.', result: 'Mobile Lighthouse 40 to 90+, server responses 35% faster' },
-  { when: '2026', title: 'Getting Bible.com indexed', summary: 'Technical SEO across a site with chapters, plans, and videos in many languages.', result: '23M to 280M indexed pages in five months' },
-  { when: '2023 to 2026', title: 'Native giving in the Bible App', summary: 'Native Flutter checkout with Stripe, PayPal, and Google Pay, replacing a WebView flow.', result: 'Conversion doubled, 2.35% to 4.69%' },
-  { when: '2026', title: 'A design system for Bible.com', summary: 'Architected the design system, then shipped a new rail navigation and video hub on it.', result: 'Verse of the Day views up 27%, video engagement up 81%' },
-  { when: 'November 2025', title: 'Beyond a Billion load test', summary: 'Load testing autoscaling and giving infrastructure before the Beyond a Billion livestream.', result: 'Validated for 2M+ concurrent viewers, zero incidents' },
-];
+import { SPLITS, WORK } from '../data';
+import CopyEmail from '../components/CopyEmail';
 
 const LABEL_COLUMN_CLASS = 'md:w-[132px] md:flex-none md:text-right';
 const LABELED_ROW_CLASS = 'flex flex-col gap-1 md:flex-row md:gap-7';
 const WORK_TITLE_CLASS = "m-0 font-display [font-stretch:75%] font-bold text-[22px] text-ink";
 
-const COPY_LABELS = { idle: 'Copy email', copied: 'Copied', failed: "Couldn't copy" };
-
 export default function HomePage() {
-  const [copyState, setCopyState] = useState('idle');
-
-  const copyEmail = () => {
-    // Wrapped so a missing clipboard API (plain http) also lands in the catch.
-    Promise.resolve()
-      .then(() => navigator.clipboard.writeText(EMAIL))
-      .then(() => setCopyState('copied'), () => setCopyState('failed'))
-      .then(() => setTimeout(() => setCopyState('idle'), 2000));
-  };
-
   return (
     <>
-      <Helmet>
-        <title>Caleb Hubbs - Staff Software Engineer & Tech Lead</title>
-        <meta name="description" content="Staff software engineer at YouVersion and tech lead for Bible.com. I build reliable, fast websites and apps for teams in Oklahoma, Texas, or remotely anywhere." />
-        <link rel="canonical" href="https://www.calebhubbs.com/" />
-      </Helmet>
+      <PageMeta
+        title="Caleb Hubbs - Text version"
+        description="Staff software engineer at YouVersion and tech lead for Bible.com. I build reliable, fast websites and apps for teams in Oklahoma, Texas, or remotely anywhere."
+        path="/text/"
+      />
 
-      <SiteHeader showName={false} />
+      <SiteHeader />
 
       <section className="md:pl-40 pt-12 md:pt-16">
         <h1 className="bib m-0 text-[clamp(56px,20vw,128px)] whitespace-nowrap text-ink">Caleb Hubbs</h1>
@@ -71,7 +42,7 @@ export default function HomePage() {
         </p>
       </section>
 
-      <section className="mt-16">
+      <section id="career" className="mt-16">
         <h2 className="head md:pl-40">Splits</h2>
         {SPLITS.map(({ year, role, org, summary }) => (
           // Phone: a 68px year column inside a ruled row. Desktop: the year hangs in the gutter.
@@ -167,14 +138,7 @@ export default function HomePage() {
           >
             {EMAIL}
           </a>
-          <button
-            type="button"
-            onClick={copyEmail}
-            aria-live="polite"
-            className="meta min-h-[44px] px-4 rounded-full border border-rule bg-transparent text-ink cursor-pointer hover:border-muted"
-          >
-            {COPY_LABELS[copyState]}
-          </button>
+          <CopyEmail className="meta min-h-[44px] px-4 rounded-full border border-rule bg-transparent text-ink cursor-pointer hover:border-muted" />
         </div>
         <div className="meta mt-7 flex flex-wrap gap-x-6 gap-y-2 text-ink">
           <a className="lnk" href={LINKEDIN_URL} {...EXTERNAL_LINK_PROPS}>LinkedIn</a>

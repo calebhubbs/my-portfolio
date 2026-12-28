@@ -4,7 +4,7 @@
  */
 
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import PageMeta from '../components/PageMeta';
 
 import SiteHeader from '../components/SiteHeader';
 import { EXTERNAL_LINK_PROPS } from '../utils/links';
@@ -32,11 +32,11 @@ function Photo({ src, alt, caption, className = '', imgClassName = '' }) {
 export default function AboutPage() {
   return (
     <>
-      <Helmet>
-        <title>My Life So Far - Caleb Hubbs</title>
-        <meta name="description" content="From college basketball to coding bootcamp to tech lead at YouVersion. The story of how showing up became the whole game." />
-        <link rel="canonical" href="https://www.calebhubbs.com/about" />
-      </Helmet>
+      <PageMeta
+        title="My Life So Far - Caleb Hubbs"
+        description="From college basketball to coding bootcamp to tech lead at YouVersion. The story of how showing up became the whole game."
+        path="/about"
+      />
 
       <SiteHeader />
 

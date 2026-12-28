@@ -54,3 +54,18 @@
     text-decoration-color: currentColor;
   }
 }
+
+@media (max-width: 500px) {
+  h1.bib {
+    font-size: min(17vw, 64px);
+  }
+  a.bib {
+    font-size: min(8vw, 34px);
+  }
+}
+
+@media (max-width: 370px) {
+  h1.bib {
+    font-size: 15vw;
+  }
+}

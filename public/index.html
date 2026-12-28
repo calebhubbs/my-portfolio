@@ -2,34 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1b1b1b" />
+    <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/ball.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10151e" />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap"
-    />
-
-    <!-- Primary SEO -->
-    <title>Caleb Hubbs - Staff Software Engineer & Tech Lead</title>
-    <meta
-      name="description"
-      content="Staff software engineer at YouVersion and tech lead for Bible.com. I build reliable, fast websites and apps for teams in Oklahoma, Texas, or remotely anywhere."
-    />
+    <link rel="stylesheet" href="%PUBLIC_URL%/fonts/fonts.css" />
     <meta name="author" content="Caleb Hubbs" />
 
     <!-- Open Graph / Facebook / LinkedIn -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.calebhubbs.com/" />
-    <meta property="og:title" content="Caleb Hubbs - Staff Software Engineer & Tech Lead" />
-    <meta
-      property="og:description"
-      content="Staff software engineer at YouVersion and tech lead for Bible.com. I build reliable, fast websites and apps for teams in Oklahoma, Texas, or remotely anywhere."
-    />
     <meta property="og:image" content="https://www.calebhubbs.com/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -37,15 +18,9 @@
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Caleb Hubbs - Staff Software Engineer & Tech Lead" />
-    <meta
-      name="twitter:description"
-      content="Staff software engineer at YouVersion and tech lead for Bible.com. I build reliable, fast websites and apps for teams in Oklahoma, Texas, or remotely anywhere."
-    />
     <meta name="twitter:image" content="https://www.calebhubbs.com/og.png" />
 
     <!-- Favicons -->
-    <link rel="icon" type="image/png" href="%PUBLIC_URL%/favicon.png" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
 
     <!-- Manifest -->
@@ -115,7 +90,16 @@
     </script>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>
+      <style>
+        .locker [data-open="play"], [data-copy], .locker .tools button, .locker .visual,
+        .locker:has([data-panel]:target) .home { display: none !important }
+        .locker #detail:has([data-panel]:target), .locker #detail .spread,
+        .locker #detail [data-panel]:target, .locker #detail .static-exit { display: block !important }
+        .locker #detail .sheet { max-width: 752px; margin: auto }
+        .locker #detail [data-panel] { scroll-margin-top: 120px }
+      </style>
+    </noscript>
     <div id="root"></div>
   </body>
 </html>

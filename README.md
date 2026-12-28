@@ -1,43 +1,29 @@
-# Getting Started with Create React App
+# Caleb Hubbs portfolio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Use the Node version in `.nvmrc` and the pnpm version pinned in `package.json`. Run `pnpm install --frozen-lockfile` and `pnpm start` for the development server.
 
-## Available Scripts
+## Build and verify
 
-In the project directory, you can run:
+```sh
+pnpm test --watchAll=false --watchman=false --runInBand
+pnpm build
+pnpm test:build
+pnpm exec playwright install chromium
+pnpm test:e2e
+pnpm preview
+```
 
-### `yarn start`
+The CRA production build runs `scripts/prerender.mjs` to render the same React Router views into `build/`. The static server at http://127.0.0.1:4173 serves this directory with gzip. Rebuild after edits before testing JavaScript-disabled navigation or measuring transfers. Playwright starts a separate server on port 4201 and saves captures in `node_modules/.cache/playwright-results/`. The local server does not provide Vercel Analytics or Speed Insights.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- `/` shows the locker. `/text/`, `/about` and `/work/rebuilding-bible-com` are the reading pages. Keep new routes in sync with `scripts/prerender.mjs` and `public/sitemap.xml`.
+- `src/Locker.jsx` places controls over the two images in `public/images/`. The coordinates are percentages of the rendered images. The career timeline and selected work live in `src/data.js`.
+- `src/locker.js` loads the practice court only after Play, TV or ball activation. A replacement `src/game.js` must export synchronous `mount(root)` and immediately return a disposer for its animation, listeners, assets and DOM.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Vercel release
 
-### `yarn test`
+From the linked `my-portfolio` checkout, after preview authorization, run `vercel deploy --environment preview`. Keep the build command `pnpm build` and output directory `build`. Check all four routes directly, including with scripts off, and verify CSS, JS, WOFF2 and WebP response types. Check `/#work`, `/#contact`, keyboard focus, touch, the game and its exit on the preview. Test Safari on iPhone and Chrome on Android and record frame rates separately from browser emulation.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `yarn build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `yarn eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Retain the previous production deployment URL for rollback. Only after explicit production approval, promote the verified deployment with `vercel promote <deployment-url>`. Repeat the checks on https://www.calebhubbs.com and use `vercel rollback <previous-production-url>` if a critical path fails.
 
 ## Learn More
 
@@ -65,6 +51,6 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/a
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
 
-### `yarn build` fails to minify
+### `pnpm build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)

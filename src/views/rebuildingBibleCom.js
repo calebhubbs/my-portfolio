@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import PageMeta from '../components/PageMeta';
 
 import SiteHeader from '../components/SiteHeader';
 import { EXTERNAL_LINK_PROPS } from '../utils/links';
@@ -22,11 +22,11 @@ const RESULT_ROW = 'flex flex-wrap justify-between items-baseline gap-x-6 gap-y-
 export default function RebuildingBibleComPage() {
   return (
     <>
-      <Helmet>
-        <title>Rebuilding Bible.com - Caleb Hubbs</title>
-        <meta name="description" content="Three years of moving Bible.com from a legacy codebase to Next.js, then to the App Router. Mobile Lighthouse 40 to 90+, server responses 35% faster." />
-        <link rel="canonical" href="https://www.calebhubbs.com/work/rebuilding-bible-com" />
-      </Helmet>
+      <PageMeta
+        title="Rebuilding Bible.com - Caleb Hubbs"
+        description="Three years of moving Bible.com from a legacy codebase to Next.js, then to the App Router. Mobile Lighthouse 40 to 90+, server responses 35% faster."
+        path="/work/rebuilding-bible-com"
+      />
 
       <SiteHeader />
 
