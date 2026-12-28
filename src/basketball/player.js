@@ -1,4 +1,5 @@
 // The player: a skinned figure posed by inverse kinematics, plus the ball.
+import { armChain } from './arm.js';
 import * as THREE from 'three';
 import { NAVY, MINT, TEAL, WHITE, WRAP, ribbons, mark } from './palette.js';
 import { U, LIGHT, REFLECT, b64 } from './light.js';
@@ -483,12 +484,7 @@ export function makePlayer(scene, { mobile } = {}) {
     };
   }
   const E = (a, o = 'YXZ') => new Q4().setFromEuler(new THREE.Euler(a[0], a[1], a[2], o));
-  const twistOf = (q, axis, k) => {
-    const d = q.x * axis.x + q.y * axis.y + q.z * axis.z;
-    let a = 2 * Math.atan2(d, q.w);
-    a = Math.atan2(Math.sin(a), Math.cos(a));
-    return new Q4().setFromAxisAngle(axis, a * k);
-  };
+  const arms = { L: armChain(1, LEN.ua, LEN.fa), R: armChain(-1, LEN.ua, LEN.fa) };
   // loose fabric trails the leg it hangs from: three damped springs, one per shorts leg and one for the jersey tail
   const CL = [0, 1, 2].map(() => ({ p: null, v: v(0, 0, 0) })),
     ca = v(0, 0, 0);
@@ -527,6 +523,7 @@ export function makePlayer(scene, { mobile } = {}) {
     uBlink.value = bk < 0 ? 0.12 + 0.95 * Math.sin(Math.min(1, -bk / 0.16) * Math.PI) : 0.12;
   }
   function apply(P, dt) {
+    dt = Math.min(dt || 1 / 120, 1 / 30);
     lids(dt); // P: pose in the player's own space, facing +z, left is +x
     qRoot.setFromAxisAngle(v(0, 1, 0), 0);
     const D = (a) => v(...a);
@@ -556,25 +553,31 @@ export function makePlayer(scene, { mobile } = {}) {
         w = v((h[0] - ox) * kw + ox, warpY(h[1] - oy) + oy, (h[2] - oz) * kw + oz),
         pole = D(h.slice(9, 12)),
         on = Math.min(1, Math.hypot(ox, oy, oz) / 0.1);
-      const lift = Math.max(0, Math.min(1, (h[1] - 1.35) / 0.7));
+      const chain = arms[n];
+      // Elevation and forward reach move the shoulder socket on the torso.
+      const lift = THREE.MathUtils.smoothstep(w.y - ch.y, 0.07, 0.77);
+      const reach = THREE.MathUtils.smoothstep(w.z - ch.z, 0.12, 0.5);
+
       const sh = J['arm' + n]
         .clone()
-        .add(v(-s * 0.03 * lift, 0.055 * lift, 0.012 * lift))
+        .add(v(-s * (0.022 * lift + 0.012 * reach), 0.067 * lift, 0.036 * reach))
         .sub(J.chest)
         .applyQuaternion(qc)
         .add(ch);
-      const r = ik(sh, w, LEN.ua, LEN.fa, pole),
+      const r = chain.solve(sh, w, pole, dt),
         du = r.mid.clone().sub(sh),
         df = r.end.clone().sub(r.mid),
         ax = df.clone().normalize();
       setBone('arm' + n, sh, frame(du, r.hinge).multiply(rest['arm' + n]));
       const f = D(h.slice(3, 6)).normalize(),
         pn = D(h.slice(6, 9));
+      if (f.lengthSq() < 1e-8) f.copy(ax);
       const qf = frame(df, r.hinge).multiply(rest['fore' + n]),
-        qH = frame(f, pn).multiply(rest['hand' + n]),
+        qH = chain.orient(frame(f, pn).multiply(rest['hand' + n]), f, ax, dt),
         rel = qH.clone().multiply(qf.clone().invert()); // spread the wrist turn along the forearm, like the radius over the ulna
-      const q1 = twistOf(rel, ax, 0.22).multiply(qf),
-        q2 = twistOf(rel, ax, 0.68).multiply(qf);
+      const roll = chain.roll(rel, ax, dt);
+      const q1 = new Q4().setFromAxisAngle(ax, roll * 0.22).multiply(qf),
+        q2 = new Q4().setFromAxisAngle(ax, roll * 0.68).multiply(qf);
       setBone('fore' + n, r.mid, q1);
       setBone(
         'twist' + n,
@@ -617,9 +620,9 @@ export function makePlayer(scene, { mobile } = {}) {
           LEN.sh,
           D(ft.length > 5 ? ft.slice(5, 8) : [Math.sin(ft[3]) * 0.6 + s * 0.12, 0, 1]),
         );
-      const dt = k.mid.clone().sub(hj),
+      const thigh = k.mid.clone().sub(hj),
         ds = k.end.clone().sub(k.mid);
-      setBone('thigh' + n, hj, frame(dt, k.hinge.clone()).multiply(rest['thigh' + n]));
+      setBone('thigh' + n, hj, frame(thigh, k.hinge.clone()).multiply(rest['thigh' + n]));
       setBone('shin' + n, k.mid, frame(ds, k.hinge.clone()).multiply(rest['shin' + n]));
       setBone('foot' + n, k.end, E([ft[4], ft[3], 0]));
     }
@@ -642,6 +645,10 @@ export function makePlayer(scene, { mobile } = {}) {
     BI,
     J,
     wear,
+    resetArms() {
+      arms.L.reset();
+      arms.R.reset();
+    },
     shoe: uShoe,
     blink: uBlink,
     hot: ballMat.uniforms.uHot,
@@ -708,7 +715,7 @@ const SHOT = [
     0,
     {
       y: 0.84,
-      b: [-0.14, 1.06, 0.44],
+      b: [-0.11, 1.06, 0.4],
       lean: [0.26, 0.18, 0.1, -0.22],
       ur: [-0.8, -0.1, -0.55],
       fr: [0.1, 0.35, 0.9],
@@ -722,10 +729,10 @@ const SHOT = [
     0.3,
     {
       y: 0.66,
-      b: [-0.2, 0.8, 0.42],
+      b: [-0.12, 0.88, 0.4],
       lean: [0.46, 0.26, 0.12, -0.44],
       ur: [-0.7, -0.35, -0.62],
-      fr: [0.1, 0.3, 0.9],
+      fr: [0.38, 0.48, 0.85],
       ul: [0.92, -0.1, -0.2],
       fl: [-0.1, 0.4, 0.9],
       pr: [-0.8, -0.6, -0.5],
@@ -736,13 +743,13 @@ const SHOT = [
     0.58,
     {
       y: 0.84,
-      b: [-0.32, 1.36, 0.44],
+      b: [-0.19, 1.52, 0.46],
       lean: [0.18, 0.12, 0.02, -0.26],
-      ur: [-0.4, -0.62, -0.62],
-      fr: [0, 0.6, 0.3],
-      ul: [0.95, 0.0, 0.0],
-      fl: [0, 0.85, 0.4],
-      pr: [-0.7, -0.7, 0.1],
+      ur: [-0.12, -0.62, -0.78],
+      fr: [0.26, 0.78, -0.24],
+      ul: [0.96, 0.08, -0.06],
+      fl: [-0.14, 0.93, 0.3],
+      pr: [-0.12, -0.94, 0.25],
       pl: [0.8, -0.7, 0.1],
     },
   ],
@@ -750,13 +757,13 @@ const SHOT = [
     0.84,
     {
       y: 0.95,
-      b: [-0.41, 1.94, 0.32],
+      b: [-0.245, 2.06, 0.32],
       lean: [-0.02, -0.06, -0.06, -0.1],
-      ur: [-0.1, -0.6, -0.78],
+      ur: [-0.04, -0.83, -0.56],
       fr: [0, 0.72, -0.62],
       ul: [0.95, -0.05, 0.12],
       fl: [0, 0.9, 0.25],
-      pr: [-0.45, -0.6, 0.6],
+      pr: [-0.08, -0.72, 0.69],
       pl: [0.75, -0.6, 0.45],
     },
   ],
@@ -764,13 +771,13 @@ const SHOT = [
     1,
     {
       y: 1.05,
-      b: [-0.3, 2.3, 0.44],
+      b: [-0.21, 2.33, 0.33],
       lean: [-0.1, -0.08, -0.06, -0.08],
-      ur: [-0.02, -0.52, -0.85],
+      ur: [0, -0.67, -0.74],
       fr: [0, 0.85, -0.3],
       ul: [0.95, -0.12, -0.1],
       fl: [0, 0.95, 0.2],
-      pr: [-0.3, -0.4, 0.8],
+      pr: [-0.04, -0.43, 0.9],
       pl: [0.7, -0.5, 0.5],
     },
   ],
@@ -797,14 +804,19 @@ export function shotPose(q) {
   P.fR[1] += rise * 0.075;
   P.fL[4] = P.fR[4] = rise * 0.5;
   P.hR = onBall(ball, m('ur'), m('fr'), m('pr'));
-  P.hL = onBall(ball, m('ul'), m('fl'), m('pl'));
+  const guide = onBall(ball, m('ul'), m('fl'), m('pl'));
+  // Peel the guide hand away before extension. These poses are mirrored
+  // once at the rig boundary, leaving the sleeved left hand on the shot.
+  const peel = THREE.MathUtils.smoothstep(q, 0.74, 0.965);
+  const open = H15([0.22, 1.87, 0.38, 0, 0.98, 0.22, -1, 0, -0.12, 0.54, -0.5, 0.3]);
+  P.hL = guide.map((x, i) => x + (open[i] - x) * peel);
   P.ball = ball;
   return P;
 }
 export function followPose(t) {
   const P = base(),
-    s = Math.min(1, t / 0.13),
-    d = Math.min(1, Math.max(0, (t - 0.05) / 0.25));
+    s = THREE.MathUtils.smoothstep(t, 0, 0.112),
+    d = THREE.MathUtils.smoothstep(t, 0.045, 0.32);
   P.hip = [0, 1.03 - 0.085 * d, 0];
   P.hipR = [0, 0, 0];
   P.spine = [0, 0, 0];
@@ -814,83 +826,36 @@ export function followPose(t) {
   P.fL[1] += 0.075 * k;
   P.fR[1] += 0.075 * k;
   P.fL[4] = P.fR[4] = 0.5 * k;
-  const w = Math.sin(t * 34) * 0.16 * Math.exp(-t * 9);
+  // Hold the elbow above the brow as the fingertips roll through.
   P.hR = [
-    -0.27,
-    2.15,
-    0.4,
+    -0.22,
+    2.17 - 0.045 * d,
+    0.285 + 0.055 * d,
     0,
-    0.55 - 1.45 * s + w,
-    0.65 + 0.1 * s,
+    0.76 - 1.52 * s,
+    0.64 + 0.2 * s,
     0,
-    -0.25 - 0.55 * s,
+    -0.24 - 0.52 * s,
     -0.55,
-    -0.3,
-    -0.4,
-    0.8,
+    -0.09,
+    -0.5,
+    0.88,
   ];
-  P.hL = [0.26 + 0.22 * d, 1.92 - 0.5 * d, 0.4, 0, 0.95, 0.3, -0.95, 0, -0.1, 0.8, -0.4, 0.4];
+  P.hL = [
+    0.22 + 0.14 * d,
+    1.87 - 0.58 * d,
+    0.38 - 0.09 * d,
+    0,
+    0.96 - 0.55 * d,
+    0.25 + 0.54 * d,
+    -0.95,
+    0,
+    -0.1,
+    0.54,
+    -0.5,
+    0.28,
+  ];
   P.curl = [0.18, 0.22];
-  return P;
-}
-export function dribbleY(p) {
-  const t = 0.92,
-    r = 0.121;
-  if (p < 0.15) return t + 0.05 - (p / 0.15) * 0.1;
-  if (p < 0.49) {
-    const s = (p - 0.15) / 0.34;
-    return r + (t - 0.05 - r) * (1 - Math.pow(s, 1.45));
-  }
-  if (p < 0.85) {
-    const s = (p - 0.49) / 0.36;
-    return r + (t - 0.05 - r) * (1 - Math.pow(1 - s, 1.55));
-  }
-  return t - 0.05 + ((p - 0.85) / 0.15) * 0.1;
-}
-export function dribblePose(ph, run = 0, stride = 0) {
-  const P = base(),
-    y = dribbleY(ph),
-    bx = -0.36,
-    bz = 0.26 + run * 0.24,
-    near = y > 0.8,
-    hy = near ? y + 0.02 : 0.955;
-  P.ball = [bx, y, bz];
-  P.hip = [0, 0.905 + Math.sin(ph * Math.PI * 2) * 0.008, -0.02];
-  P.hipR = [0.16 + run * 0.1, 0.1, 0];
-  P.spine = [0.12 + run * 0.06, 0.04, 0];
-  P.chest = [0.06, 0, 0];
-  P.head = [-0.26 - run * 0.06, -0.12, 0];
-  P.hR = onBall([bx + 0.01, hy, bz - 0.01], [0.05, 1, -0.12], [-0.05, -0.1, 1], [-0.75, -0.2, -0.8]);
-  P.hL = [0.34, 1.06, 0.26, -0.1, -0.2, 0.95, -0.6, -0.7, 0, 0.6, -0.5, -0.8];
-  if (run > 0.01) {
-    const step = (u, s) => {
-      u -= Math.floor(u);
-      let z, yy, pt;
-      if (u < 0.38) {
-        const k = u / 0.38;
-        z = 0.3 - 0.74 * k;
-        yy = 0.095 + Math.max(0, k - 0.7) * 0.16;
-        pt = Math.max(0, k - 0.6) * 1.4;
-      } else {
-        const k = (u - 0.38) / 0.62;
-        z = -0.44 + 0.74 * (k * k * (3 - 2 * k));
-        yy = 0.095 + Math.sin(Math.PI * Math.pow(k, 0.8)) * 0.36;
-        pt = 0.9 * (1 - k) - 0.25 * k;
-      }
-      return [s * 0.1, yy, z * 1, 0, pt];
-    };
-    const a = step(stride, 1),
-      b = step(stride + 0.5, -1),
-      f = (x, y) => x.map((q, i) => q + (y[i] - q) * run);
-    P.fL = f(P.fL, a);
-    P.fR = f(P.fR, b);
-    P.hip[1] = 0.925 - 0.02 * run + Math.abs(Math.sin(stride * Math.PI * 2)) * 0.045 * run;
-    const sw = Math.sin(stride * Math.PI * 2);
-    P.hL[1] += sw * 0.06 * run;
-    P.hL[2] += (-0.12 + sw * 0.24) * run;
-    P.hipR[1] = 0.1 * (1 - run) - sw * 0.12 * run;
-    P.chest[1] = sw * 0.16 * run;
-  }
   return P;
 }
 // swap left and right
@@ -908,32 +873,6 @@ export function mirror(P) {
   o.hip = [-P.hip[0], P.hip[1], P.hip[2]];
   if (P.ball) o.ball = [-P.ball[0], P.ball[1], P.ball[2]];
   return o;
-}
-// low, hard crossover from right to left; k runs 0 to 1
-export function crossPose(k) {
-  const P = base(),
-    x = -0.42 + 0.84 * k,
-    y = 0.121 + Math.pow(Math.abs(k * 2 - 1), 1.5) * 0.42,
-    z = 0.34;
-  P.ball = [x, y, z];
-  const dip = Math.sin(k * Math.PI);
-  P.hip = [-0.06 + 0.16 * k, 0.86 - dip * 0.1, -0.06];
-  P.hipR = [0.3, 0.22 - 0.44 * k, 0];
-  P.spine = [0.22, 0.1 - 0.2 * k, 0];
-  P.chest = [0.1, 0, 0];
-  P.head = [-0.48, -0.05, 0];
-  P.fL[0] = 0.27;
-  P.fR[0] = -0.27;
-  const a = Math.min(1, k * 2.4),
-    b = Math.max(0, (k - 0.45) / 0.55);
-  P.hR = onBall(
-    [-0.42 + a * 0.16, 0.6 - a * 0.02, 0.33],
-    [-0.45, 0.8, -0.2],
-    [0.2, -0.2, 1],
-    [-0.8, -0.1, -0.7],
-  );
-  P.hL = onBall([0.42 - (1 - b) * 0.1, 0.62, 0.33], [0.35, 0.85, -0.2], [-0.2, -0.2, 1], [0.8, -0.1, -0.7]);
-  return P;
 }
 export function moodPose(kind, t) {
   const P = base(),

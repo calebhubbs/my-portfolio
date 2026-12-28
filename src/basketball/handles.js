@@ -1,8 +1,8 @@
 // A beat starts with palm contact and ends on the rising side of a floor
 // bounce. All coordinates are local to the starting hand. Simulation mirrors
 // them for a left-hand start. The parameters describe intent, not a ball path.
-import { sample, hands, ss } from './anim.js';
-import { crossPose, onBall } from './player.js';
+import { sample, ss } from './anim.js';
+import { onBall, H15, lerpPose } from './player.js';
 
 export const shortcuts = ['twoStep', 'hesitation', 'hang', 'shammgod'];
 export const cycle = ['cross', 'legs', 'behind', ...shortcuts];
@@ -95,7 +95,7 @@ export function handlePose(move, beat, ball) {
   const k = move.k,
     load = Math.sin(k * Math.PI),
     exit = ss(0.42, 0.96, k);
-  const pose = hands(sample('cross', 0.02 + k * 0.62), crossPose(k));
+  const pose = sample('cross', 0.02 + k * 0.62);
   if (beat.split) {
     pose.fL = [0.2, 0.095, 0.46, 0.15, 0];
     pose.fR = [-0.22, 0.12, -0.42, -0.25, 0.45];
@@ -126,20 +126,50 @@ export function handlePose(move, beat, ball) {
   } else if (move.kind === 'shammgod') {
     const reach = move.beat === 0 ? exit : 1 - ss(0.1, 0.85, k);
     pose.hip = [0, 0.82 - 0.12 * reach, 0.13 * reach];
-    pose.hipR = [0.24 + 0.29 * reach, 0.28 * reach * (move.beat ? -1 : 1), 0];
-    pose.chest = [0.1 + 0.17 * reach, 0.23 * reach, 0];
+    // The reach spans both beats. Keep the rib cage over the lead knee
+    // instead of adding a second forward bend from the crossover clip.
+    pose.hipR = [0.18 + 0.19 * reach, 0.18 * reach * (move.beat ? -1 : 1), 0];
+    pose.spine = [0.06 + 0.08 * reach, 0, 0];
+    pose.chest = [0.05 + 0.09 * reach, 0.23 * reach, 0];
     pose[move.beat ? 'fR' : 'fL'] = [move.beat ? -0.16 : 0.16, 0.095, 0.19 + 0.29 * reach, 0, 0];
   } else if (move.kind === 'back') pose.hipR = [pose.hipR[0] * 0.6, pose.hipR[1] * 0.5, pose.hipR[2]];
-  const receiving = move.stage === 2 && k > 0.62;
-  const left = receiving && !beat.same;
-  const sign = left ? 1 : -1;
-  const center = move.stage === 1 ? ball : [ball[0], Math.max(0.43, ball[1]), ball[2]];
-  pose[left ? 'hL' : 'hR'] = onBall(
-    center,
-    [sign * 0.29, 0.94, -0.13],
-    [-sign * 0.18, -0.15, 1],
-    [sign * 0.76, -0.16, -0.77],
-  );
+  // Anticipate the receiving side while the first hand follows through.
+  // Only a hand that is actually pushing the ball has a grip offset.
+  const recover = ss(0.46, 0.88, k);
+  for (const [key, sign] of [
+    ['hR', -1],
+    ['hL', 1],
+  ]) {
+    const start = sign === -1,
+      finish = beat.same ? start : !start;
+    const follow = start ? 1 - recover : 0,
+      receive = finish ? recover : 0;
+    const guard = H15([
+      sign * 0.39,
+      pose.hip[1] + 0.25,
+      0.28,
+      -sign * 0.4,
+      -0.13,
+      0.92,
+      -sign,
+      -0.4,
+      -0.1,
+      sign * 0.6,
+      -0.17,
+      -0.8,
+    ]);
+    const center =
+      move.stage === 1 && start
+        ? ball
+        : [sign * 0.4 + (ball[0] - sign * 0.4) * receive, Math.max(0.48, ball[1]), beat.receive];
+    const touch = onBall(
+      center,
+      [sign * 0.18, 0.98, -0.1],
+      [-sign * 0.15, -0.22, 1],
+      [sign * 0.45, -0.12, -0.88],
+    );
+    pose[key] = lerpPose({ [key]: guard }, { [key]: touch }, Math.max(follow, receive))[key];
+  }
   pose.ball = ball;
   return pose;
 }

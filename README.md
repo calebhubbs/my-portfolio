@@ -41,7 +41,14 @@ The figure, arena, crowd and retargeted motion data come from the supplied locke
 
 The free throw uses a 52-degree target angle and three revolutions per second of backspin, informed by [Tran and Silverberg's free-throw study](https://www.tandfonline.com/doi/abs/10.1080/02640410802004948). The aiming code computes a release velocity. After release, 1 ms integration handles flight and impacts. A basket counts once the ball descends through the opening and clears the rim.
 
+The left-handed jumper lifts the ball above the brow, separates the guide hand and rolls the shooting wrist through the release. [Hal Wissel's jump shot guide](https://basketballworld.com/Jump_Shot_Mechanics_by_Hal_Wissel.pdf) and a [breakdown of Kevin Durant's high release](https://hoopsking.com/blogs/default-blog/kevin-durants-basketball-shooting-secrets-for-youth-success) informed the pose. The release timing and joint limits are tuned for this figure's proportions.
+
+The shoulder socket rises with the arm, the elbow keeps its bend direction between samples, and forearm rotation is separate from wrist bend. The rig draws on [scapular motion during arm elevation](https://pubmed.ncbi.nlm.nih.gov/40845626/) and [elbow anatomy](https://pmc.ncbi.nlm.nih.gov/articles/PMC5821063/). The free arm follows the captured stride, and the outside leg absorbs the change of direction before the player pushes off. References include [arm swing during running](https://pubmed.ncbi.nlm.nih.gov/19181900/), [basketball bounce timing](https://pubmed.ncbi.nlm.nih.gov/20499557/) and [braking during cuts](https://pmc.ncbi.nlm.nih.gov/articles/PMC10895398/).
+
 ### Checking gameplay
+
+- `pnpm test:motion` samples the skinned joints at 120 Hz in Chromium. It checks arm rotation, elbow and wrist limits, wrist separation, torso lean on the Shammgod and the left-handed release.
+- `node scripts/review-court.mjs --close jump-21 run cut-30 drive twoStep shammgod` writes close-ups to `node_modules/.cache/motion-review/`. A frame suffix selects nine consecutive frames at 60 Hz.
 
 - `pnpm test:court` runs eight accelerated minutes of simulated play in Chromium, followed by a ten-shot round and targeted checks. It exercises the player rig, camera framing, physics and rules without drawing each frame. Its timings measure game time, not device frame rate.
 - `pnpm review:court` renders action sequences to `node_modules/.cache/court-review/`. For nine consecutive frames beginning at frame 14, run `node scripts/review-court.mjs twoStep-14`. The review harness can select a dunk style for inspection. Scoring still goes through the normal physics.

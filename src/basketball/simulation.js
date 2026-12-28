@@ -178,8 +178,8 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
   };
   const spot = (v) => [
     -0.42,
-    unwarpY((dr.low ? 0.4 : 0.5 + ss(1, 5, v) * 0.07) / root.scale),
-    0.36 + ss(0.5, RUN, v) * 0.19,
+    unwarpY((dr.low ? 0.45 : 0.66 + ss(1, 5, v) * 0.06) / root.scale),
+    0.35 + ss(0.5, RUN, v) * 0.16,
   ];
   function meet(b, soft) {
     // the ball rises into the palm; decide how long to ride it and how hard to push it back
@@ -187,12 +187,12 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
       T = dr.low ? 0.3 : clamp(1 / Math.max(0.1, cadence(v)[1]), 0.37, 0.47);
     dr.air = false;
     dr.t = 0;
-    dr.tc = soft ? 0.18 : dr.low ? 0.07 : T * 0.42;
-    dr.v2 = clamp(b.vy, -1, 1.7);
+    dr.tc = soft ? 0.18 : dr.low ? 0.07 : T * 0.43;
+    dr.v2 = clamp(b.vy, -1, 2.7);
     dr.y0 = b.y;
     dr.a = canon(b);
     dr.T = T - dr.tc;
-    dr.hc = spot(v)[1] * root.scale;
+    dr.hc = warpY(spot(v)[1]) * root.scale;
     dr.soft = soft;
     b.held = true;
   }
@@ -269,17 +269,18 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
           push(b);
         }
       } else {
-        if (dr.t <= dt * 1.5) {
-          let v0 = 4.2;
-          for (let i = 0; i < 3; i++)
-            v0 = -PH.bounce(dr.y0 + ((dr.v2 - v0) * dr.tc) / 2, dr.hc, dr.T, 0, 0).vy;
-          dr.v0 = v0;
-        }
-        const a = (dr.v2 + dr.v0) / dr.tc,
-          p = uncanon([dr.a[0] + (at[0] - dr.a[0]) * u * 0.7, 0, dr.a[2] + (at[2] - dr.a[2]) * u * 0.7]);
-        p.y = Math.max(R + 0.18, dr.y0 + dr.v2 * dr.t - 0.5 * a * dr.t * dr.t);
+        // Absorb the ball on the rise, then push through it. Match the
+        // vertical speed of the next free bounce at the end of contact.
+        const endY = dr.hc - 0.095;
+        const exit = PH.bounce(endY, dr.hc, dr.T, 0, 0).vy;
+        const p = uncanon([
+          dr.a[0] + (at[0] - dr.a[0]) * ss(0, 1, u),
+          0,
+          dr.a[2] + (at[2] - dr.a[2]) * ss(0, 1, u),
+        ]);
+        p.y = dr.y0 + (endY - dr.y0) * ss(0, 1, u) + u * (1 - u) * dr.tc * ((1 - u) * dr.v2 - u * exit);
+        hold(b, p, dt, 85);
         if (u >= 1) push(b);
-        else hold(b, p, dt, 400);
       }
     }
     return true;
@@ -299,22 +300,18 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
         y = y0 - 0.07 * Math.sin(Math.min(1, k * 2.4) * PI) + (at[1] - y0) * ss(0.3, 1, k);
       h = [at[0], y, at[2]].map((x, i) => x + ((i === 1 ? Math.max(x, c[1]) : c[i]) - x) * up);
     }
-    const w = ss(1.5, 3.4, Math.max(v, pace)),
-      pole = [-0.75 + 0.33 * w, -0.2 + 0.1 * w, -0.8 - 0.2 * w],
-      H = onBall(h, [0.05, 1, -0.12 - ss(3, 6, v) * 0.15], [-0.05, -0.1 - 0.15 * w, 1], pole);
+    const w = ss(1.5, 5.5, v);
+    const u = clamp(dr.t / (dr.air ? dr.T : dr.tc), 0, 1);
+    const push = dr.air ? 1 - ss(0.02, 0.65, u) : ss(0.35, 1, u);
+    // Allow the fingers to follow the bounce while the upper arm stays near
+    // the ribs. The hand opens again before contact on the way up.
     P.ball = c;
-    if (!dr.air || w < 0.01) {
-      P.hR = H;
-      return;
-    }
-    const u = clamp(dr.t / dr.T, 0, 1),
-      off = ss(0.04, 0.3, u) * (1 - ss(0.56, 0.9, u)) * 0.8 * w,
-      [sy, sz] = shoulder(P);
-    P.hR = lerpPose(
-      { hR: H },
-      { hR: [-0.38, sy - 0.5, sz + 0.2, 0.06, -0.5, 0.86, 0.4, -0.86, 0.05, ...pole, 0, 0, 0] },
-      off,
-    ).hR;
+    P.hR = onBall(
+      h,
+      [-0.13, 1, -0.08 - 0.13 * w + 0.29 * push],
+      [0.08, -0.3 * push, 1],
+      [-0.48, -0.28, -0.9],
+    );
   }
   // take a ball out of the air or off the floor
   function grab() {
@@ -797,6 +794,9 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
     released ?? (pressedAt === null ? g.meter : clamp((time - pressedAt) / (METER * 1000), 0, 1));
   g.reset = (mode) => {
     PH.reset();
+    player.resetArms();
+    cut = null;
+    pace = stride = 0;
     pressedAt = released = null;
     g.exhausted = g.chasing = g.sprint = g.turbo = false;
     g.move.x = g.move.z = 0;
@@ -902,6 +902,46 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
     }
   } // the padding round the stand is solid
 
+  let cut = null;
+  function anticipateCut(dt, vx, vz) {
+    if (cut) {
+      cut.time += dt;
+      if (cut.time > 0.34) cut = null;
+      return;
+    }
+    const v = speed(),
+      goal = Math.hypot(vx, vz);
+    if (v < 2.7 || goal < 2.5) return;
+    const dot = (V.x * vx + V.z * vz) / (v * goal);
+    if (dot > 0.62) return;
+    // The outside foot brakes before the torso rotates toward the exit.
+    const lateral = vx * Math.cos(root.yaw) - vz * Math.sin(root.yaw);
+    cut = {
+      time: 0,
+      sign: Math.abs(lateral) > 0.3 ? Math.sign(lateral) : stride < 0.5 ? 1 : -1,
+      intensity: clamp((1 - dot) * 0.9, 0.36, 1),
+      yaw: Math.atan2(vx, vz),
+    };
+    Sound.squeak(0.7);
+  }
+  function loadCut(P) {
+    const { time, sign, intensity, yaw } = cut;
+    const load = ss(0, 0.07, time) * (1 - ss(0.105, 0.236, time)) * intensity;
+    const foot = sign > 0 ? 'fR' : 'fL';
+    const f = P[foot];
+    const contact = ss(0, 0.055, time) * (1 - ss(0.108, 0.179, time));
+    P[foot] = [
+      f[0] + (-sign * 0.3 - f[0]) * contact,
+      f[1] + (0.095 - f[1]) * contact,
+      f[2] + (0.135 - f[2]) * contact,
+      f[3] * (1 - contact) - sign * 0.15 * contact,
+      f[4] * (1 - contact),
+    ];
+    P.hip[1] -= 0.105 * load;
+    P.hipR[0] += 0.13 * load;
+    P.chest[1] += clamp(wrap(yaw - root.yaw), -0.38, 0.38) * load;
+    P.chest[2] -= sign * 0.11 * load;
+  }
   function turn(y, dt, k, max = 10) {
     const d = wrap(y - root.yaw),
       s = clamp(d * (1 - Math.exp(-dt * k)), -max * dt, max * dt);
@@ -942,40 +982,24 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
     P.curl = [has ? 0.28 : 0.42, has ? 0.28 : 0.42];
     return P;
   };
-  // Running arms are drawn, not recorded: elbow bent, loose fist, hip pocket to chest, always opposite the leg on the same side. The beat comes from the legs themselves.
-  const BEAT = (() => {
-    let c = 0,
-      s = 0;
-    for (let i = 0; i < 48; i++) {
-      const u = i / 48,
-        Q = sample('run', (u + 0.21) * dur('run'), true),
-        d = Q.fL[2] - Q.fR[2];
-      c += d * Math.cos(u * 2 * PI);
-      s += d * Math.sin(u * 2 * PI);
-    }
-    return Math.atan2(s, c);
-  })();
-  const shoulder = (P) => {
-    const L = P.hipR[0] + P.spine[0] * 0.8 + P.chest[0] * 0.4;
-    return [P.hip[1] + 0.52 * Math.cos(L), P.hip[2] + 0.52 * Math.sin(L)];
-  };
-  function pump(P, sg, k, amp) {
-    const [y, z] = shoulder(P),
-      f = 0.5 + 0.5 * k * amp,
-      m = (a, b) => a + (b - a) * f,
-      dip = Math.sin(f * PI) * 0.05;
+  // Keep the contralateral swing in the walk/run capture. Bring the free
+  // forearm up to shield the dribble without replacing its stride timing.
+  function runningArm(h, sign, hip, guard, w) {
+    const local = sign * h[0];
+    const reach = clamp(h[2] - hip[2], -0.19, 0.43);
+    const height = clamp(h[1] - hip[1], 0.01, 0.43);
     return [
-      sg * m(0.4, 0.25),
-      y - m(0.4, 0.245) - dip,
-      z + m(-0.36, 0.33),
-      -sg * m(0.02, 0.34),
-      m(-0.7, 0.58),
-      m(0.7, 0.74),
-      -sg,
-      m(-0.1, 0.1),
-      m(0.05, 0.28),
-      sg * m(0.4, 0.55),
-      m(0.3, -0.45),
+      sign * clamp(local, 0.26, 0.43),
+      hip[1] + height + 0.08 * w + guard * 0.07,
+      hip[2] + reach * (1 - 0.34 * guard) + 0.115 * guard,
+      -sign * 0.15,
+      clamp((height - 0.2) * 2, -0.5, 0.48),
+      1,
+      -sign,
+      -0.22,
+      0.04,
+      sign * 0.38,
+      -0.18,
       -1,
       0,
       0,
@@ -1006,39 +1030,43 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
     P = {
       ...P,
       hip: [P.hip[0], P.hip[1] - 0.05 * w2, P.hip[2]],
-      hipR: [P.hipR[0] + w2 * 0.08 + ss(5, RUN, v) * 0.14, P.hipR[1] * 1.3, P.hipR[2] * 1.4],
-      chest: [P.chest[0], P.chest[1] * 1.45, P.chest[2] * 1.3],
-      spine: [P.spine[0], P.spine[1] * 1.35, P.spine[2]],
+      hipR: [P.hipR[0] + w2 * 0.04 + ss(5, RUN, v) * 0.07, P.hipR[1] * 0.96, P.hipR[2] * 0.9],
+      chest: [P.chest[0], P.chest[1], P.chest[2]],
+      spine: [P.spine[0], P.spine[1], P.spine[2]],
     };
     for (const q of ['fL', 'fR']) {
       P[q] = [...P[q]];
       P[q][1] = 0.095 + (P[q][1] - 0.095) * (1 + 0.3 * w2);
     }
-    const k = -Math.cos(s * 2 * PI - BEAT),
-      amp = (has ? 0.74 : 0.84) + 0.18 * ss(4.2, RUN, v),
-      arm = (q, sg, kk) => {
-        P[q] = lerpPose({ [q]: P[q] }, { [q]: pump(P, sg, kk, amp) }, w1)[q];
-      };
-    arm('hL', 1, k);
-    if (!has) arm('hR', -1, -k);
+    for (const [key, sign] of [
+      ['hL', 1],
+      ['hR', -1],
+    ]) {
+      if (has && sign < 0) continue;
+      const swing = runningArm(W[key], sign, W.hip, has ? 1 : 0, w2);
+      P[key] = lerpPose({ [key]: P[key] }, { [key]: swing }, w1)[key];
+    }
     P.curl = [0.42 + 0.36 * w2, 0.42 + (has ? 0.05 : 0.36) * w2];
     return P;
   }
 
   const heave = () => (g.mode === 'line' ? 0 : ss(7.4, 12, g.from || 0));
-  function scissor(P, C) {
-    const u = clamp((tb - C.up) / (C.down - C.up), 0, 1),
-      k = Math.sin(u * PI) * (clip() === 'jump' ? 1 : 0.15),
-      lift = ss(0, 0.35, u) * (1 - ss(0.55, 0.95, u)) * (clip() === 'jump' ? 1 : 0);
-    P.fR = [...P.fR];
-    P.fL = [...P.fL];
-    P.fR[1] += 0.1 * k + 0.16 * lift;
-    P.fR[2] += 0.2 * lift;
-    P.fR[4] += 0.3 * k;
-    P.fL[1] += 0.05 * k;
-    P.fL[2] -= 0.24 * k;
-    P.fL[4] += 0.55 * k;
-    P.fL[0] += 0.03 * k;
+  function shootingBase(P, C) {
+    if (g.mode === 'line') return;
+    // Keep the takeoff and landing aligned. A small lead-foot sweep follows
+    // the hip turn without kicking the trailing leg behind the player.
+    const phase = ss(C.up - 0.12, C.r, tb) * (1 - ss(C.r, C.down + 0.09, tb));
+    P.hipR[1] *= 0.62;
+    P.chest[1] *= 0.75;
+    for (const [key, sign] of [
+      ['fR', 1],
+      ['fL', -1],
+    ]) {
+      const foot = P[key];
+      foot[0] = foot[0] * 0.6 - 0.075 * sign;
+      foot[2] = foot[2] * 0.54 + (0.085 + 0.052 * sign) * phase;
+      foot[4] = foot[4] * 0.6 + 0.22 * phase;
+    }
   }
   const has0 = () => g.state === 'ready' && speed() < 5;
   g.step = (dt) => {
@@ -1086,12 +1114,14 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
 
     if (g.state === 'ready' || g.state === 'loose') {
       const has = g.state === 'ready';
+      anticipateCut(dt, vx, vz);
       wish = [vx, vz, 1];
       run(dt, vx, vz);
       glide(dt);
       const v = speed();
       const party = !has && cele > 0 && !going && mood && mood !== 'miss';
-      if (v > 0.9) turn(Math.atan2(V.x, V.z), dt, 17, 17);
+      if (cut) turn(cut.yaw, dt, 11, 4 + 7 * ss(0.06, 0.19, cut.time));
+      else if (v > 0.9) turn(Math.atan2(V.x, V.z), dt, 13, 11);
       else {
         const o = party
           ? 0
@@ -1122,7 +1152,7 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
         if (side < 0 && v > 0.3) P = mirror(P);
       }
       target = P;
-      snap = 22 + g.t * 160;
+      snap = Math.min(58, 22 + g.t * 160);
     } else if (g.state === 'fake') {
       // Stay planted and sell the first part of the shot, then pull the ball down.
       run(dt, 0, 0, 1.35);
@@ -1160,7 +1190,7 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
       M.t += dt;
       const boost = M.t < 0.34 ? 1.3 : 1;
       let P;
-      const speed =
+      const moveSpeed =
         M.kind === 'back'
           ? M.t < 0.26
             ? 6.4
@@ -1168,7 +1198,7 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
           : M.kind === 'spin'
             ? 5.4
             : handlePace(M) * (g.turbo ? RUN : JOG);
-      wish = [M.x * speed, M.z * speed, M.kind === 'back' ? 1.6 : boost];
+      wish = [M.x * moveSpeed, M.z * moveSpeed, M.kind === 'back' ? 1.6 : boost];
       run(dt, ...wish);
       glide(dt);
       if (M.kind === 'back' || !(M.x || M.z)) turn(face(), dt, 14);
@@ -1215,12 +1245,24 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
             meet(b);
           }
         }
-      } else target = crossover(dt, M, b);
+      } else {
+        target = crossover(dt, M, b);
+        // A moving crossover still needs a recovery step. Keep the CMU
+        // weight shift but let the running stride carry the player ahead.
+        if (M.stage !== 0 && speed() > 1.6) {
+          const gait = legs(dt, true);
+          const step = side < 0 ? mirror(gait) : gait;
+          const k = ss(1.6, 4.8, speed()) * 0.88;
+          const feet = lerpPose({ fL: target.fL, fR: target.fR }, step, k);
+          Object.assign(target, feet);
+          target.hip[1] += (step.hip[1] - target.hip[1]) * k * 0.68;
+        }
+      }
       if (!target) {
         if (side < 0) P = mirror(P);
         target = P;
       }
-      snap = 20 + M.t * 200;
+      snap = Math.min(54, 20 + M.t * 120);
       if (M.t > 1.65 && g.state === 'cross') {
         g.state = 'loose';
         g.t = wait = 0;
@@ -1266,7 +1308,7 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
       const Q = sample(clip(), tb);
       if (g.state === 'load') {
         g.meter = Math.min(1, g.meter + dt / METER);
-        q = Math.min(0.86, g.meter * 1.1);
+        q = Math.min(0.895, 0.05 + g.meter * 1.1);
         target = hands(Q, shotPose(q));
         {
           const e = heave() * Math.sin(clamp(g.meter / 0.62, 0, 1) * PI);
@@ -1276,14 +1318,14 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
         snap = 14 + g.t * 220;
         if (released !== null && g.meter >= released) commitRelease();
       } else {
-        q += dt / 0.2;
+        q += dt / 0.3;
         target = hands(Q, shotPose(Math.min(1, q)));
         snap = 60;
       }
-      if (air) scissor(target, C);
+      shootingBase(target, C);
       pose = blend(pose, hand(target), 1 - Math.exp(-dt * snap));
+      hold(b, toWorld(pose.ball || hand(target).ball, tmp), dt, 90);
       if (g.state === 'rel' && q >= 1) launch();
-      else hold(b, toWorld(pose.ball || hand(target).ball, tmp), dt, 90);
     } else if (g.state === 'fly') {
       const C = JUMP[clip()],
         air = tb > C.up && tb < C.down;
@@ -1301,8 +1343,8 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
       lean = air ? 0 : 1;
       const Q = sample(clip(), Math.min(tb, C.e));
       target = hands(Q, followPose(g.t));
-      snap = g.t < 0.25 ? 40 : 16;
-      if (air) scissor(target, C);
+      snap = g.t < 0.24 ? 52 : 20;
+      shootingBase(target, C);
       if (tb > C.down - 0.02) {
         const d = ss(C.down - 0.02, C.down + 0.16, tb),
           S = still(false),
@@ -1334,6 +1376,8 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
 
     // eyes: the rim when he's still or shooting, up the floor when he's moving, the ball when it's in the air
     target = hand(target);
+    if (cut && (g.state === 'ready' || g.state === 'loose')) loadCut(target);
+    else cut = null;
     const st = g.state,
       v = speed(),
       party = (st === 'loose' || st === 'land') && cele > 0 && !going;
@@ -1346,8 +1390,8 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
         n = Math.sin(root.yaw),
         fwd = A.x * n + A.z * c,
         lat = A.x * c - A.z * n,
-        f = clamp(Math.atan(fwd / G) * 0.4, -0.2, 0.42) * lean,
-        l = clamp(Math.atan(lat / G) * 0.48, -0.42, 0.42) * lean;
+        f = clamp(Math.atan(fwd / G) * 0.23, -0.1, 0.24) * lean,
+        l = clamp(Math.atan(lat / G) * 0.25, -0.26, 0.26) * lean;
       target.hipR = [target.hipR[0] + f, target.hipR[1], target.hipR[2] - l];
       target.hip = [
         target.hip[0] + Math.sin(l) * 0.46,
@@ -1426,8 +1470,14 @@ export function makeGame({ player, hoop, Sound, onScore, onEnd, onShot, cheer, f
       const local = toLocal(tmp.set(b.x, b.y, b.z));
       for (const key of ['hL', 'hR']) {
         const h = shown[key];
-        if (h.length < 15 || Math.hypot(...h.slice(12, 15)) < 0.07) continue;
-        shown[key] = [local.x + h[12], local.y + h[13], local.z + h[14], ...h.slice(3)];
+        const offset = Math.hypot(...h.slice(12, 15));
+        if (!offset) continue;
+        // A fading hand target is not a second grip. Blend into contact
+        // gradually instead of snapping both wrists to the ball.
+        const weight = ss(0.08, 0.185, offset);
+        shown[key] = h.map((x, i) =>
+          i < 3 ? x + ([local.x, local.y, local.z][i] + h[i + 12] - x) * weight : x,
+        );
       }
     }
     apply(shown, dt);
