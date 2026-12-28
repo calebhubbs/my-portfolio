@@ -19,8 +19,8 @@ export default function HomePage() {
   return (
     <>
       <PageMeta
-        title="Caleb Hubbs - Text version"
-        description="Staff software engineer at YouVersion and tech lead for Bible.com. I build reliable, fast websites and apps for teams in Oklahoma, Texas, or remotely anywhere."
+        title="Engineering Projects and Career | Caleb Hubbs"
+        description="Explore Caleb Hubbs’s work at YouVersion, from rebuilding Bible.com with Next.js to improving search visibility and building native payments in Flutter."
         path="/text/"
       />
 
@@ -36,14 +36,13 @@ export default function HomePage() {
           About 20 million people use Bible.com each month, and 54 million use the Bible App.
         </p>
         <p className="mt-5">
-          I joined in 2022 as an associate engineer, coming from a business degree and a coding
-          bootcamp. Most of what I build is technology for good: apps and websites that actually
-          help the people using them.
+          I joined YouVersion in 2022 after a business degree and a coding bootcamp. Since then,
+          I’ve worked on everything from how quickly a verse loads to how people give in the Bible App.
         </p>
       </section>
 
       <section id="career" className="mt-16">
-        <h2 className="head md:pl-40">Splits</h2>
+        <h2 className="head md:pl-40">Career</h2>
         {SPLITS.map(({ year, role, org, summary }) => (
           // Phone: a 68px year column inside a ruled row. Desktop: the year hangs in the gutter.
           <div
@@ -83,15 +82,15 @@ export default function HomePage() {
         <div className="flex flex-col gap-6">
           <div className={LABELED_ROW_CLASS}>
             <p className={`meta font-semibold pt-[3px] text-ink ${LABEL_COLUMN_CLASS}`}>With AI</p>
-            <p className="flex-1">I wrote our guardrails for AI-assisted pull requests and set up agentic verification so reviews move faster. Most of my own implementation now goes through agents in Cursor and Claude.</p>
+            <p className="flex-1">I wrote our guidelines for AI-assisted pull requests and set up automated checks to help reviewers catch mistakes. I use Cursor and Claude in my own work.</p>
           </div>
           <div className={LABELED_ROW_CLASS}>
             <p className={`meta font-semibold pt-[3px] text-ink ${LABEL_COLUMN_CLASS}`}>Standards</p>
-            <p className="flex-1">I wrote the REST API standards for YouVersion's web chapter (pagination, error states, scale) and enforce them in CI.</p>
+            <p className="flex-1">I wrote the REST API standards for YouVersion’s web team and added checks for them in continuous integration. They cover pagination, errors, and scale.</p>
           </div>
           <div className={LABELED_ROW_CLASS}>
             <p className={`meta font-semibold pt-[3px] text-ink ${LABEL_COLUMN_CLASS}`}>People</p>
-            <p className="flex-1">I've run our engineering internship hiring and mentored interns through to full-time roles.</p>
+            <p className="flex-1">I’ve led hiring for our engineering internships and mentored interns who went on to join the team full time.</p>
           </div>
         </div>
       </section>
@@ -103,17 +102,17 @@ export default function HomePage() {
             <p className={`meta pt-px text-muted ${LABEL_COLUMN_CLASS}`}>In-kind donation</p>
             <div className="flex-1 min-w-0">
               <p className="meta font-semibold text-ink">
-                <a className="lnk" href="https://cclegalaid.org/" {...EXTERNAL_LINK_PROPS}>Community Legal</a>
+                <a className="lnk" href="https://communitylegal-tx.org/" {...EXTERNAL_LINK_PROPS}>Community Legal</a>
               </p>
-              <p className="mt-1">Rebuilt the website in Elementor for a faith-based Texas nonprofit that offers free civil legal help to low-income families, and put their intake form online. I still add pages as they need them.</p>
-              <p className="meta mt-2 font-semibold text-ink">Lighthouse 60 to 90+, most intakes in the organization's history</p>
+              <p className="mt-1">I donated a website rebuild to this Texas nonprofit, which offers free civil legal help to low-income families. I put the intake form online and still add pages as the team needs them.</p>
+              <p className="meta mt-2 font-semibold text-ink">The Lighthouse score rose from 60 to 90+. The team recorded its highest number of intakes.</p>
             </div>
           </div>
           <div className={LABELED_ROW_CLASS}>
-            <p className={`meta pt-px text-muted ${LABEL_COLUMN_CLASS}`}>Launching soon</p>
+            <p className={`meta pt-px text-muted ${LABEL_COLUMN_CLASS}`}>In development</p>
             <div className="flex-1 min-w-0">
               <p className="meta font-semibold text-ink">Cruse</p>
-              <p className="mt-1">A personal finance app I'm building to help people save, invest, and give.</p>
+              <p className="mt-1">I’m building a personal finance app to help people save, invest, and give. One challenge is distinguishing recurring charges from one-time purchases at the same merchant.</p>
             </div>
           </div>
         </div>
@@ -121,7 +120,7 @@ export default function HomePage() {
 
       <section className="md:pl-40 mt-20">
         <h2 className="head">Off the clock</h2>
-        <p>I played college basketball for two years and never really lost that competitive side. Since then I've run the OKC Marathon, a 40-mile backyard ultra, and a half marathon, and I'm still chasing a Boston qualifier. When I'm not running, I'm reading, walking, or watching sports.</p>
+        <p>I played college basketball for two years and never really lost that competitive side. Since then I've run the OKC Marathon, a 40.72-mile backyard ultra, and a half marathon, and I'm still chasing a Boston qualifier. When I'm not running, I'm reading, walking, or watching sports.</p>
         <p className="mt-4">
           The longer version is on the <Link className="lnk" to="/about">About page</Link>. My runs are on{' '}
           <a className="lnk" href="https://strava.app.link/YKLYVXF7G1b" {...EXTERNAL_LINK_PROPS}>Strava</a>.

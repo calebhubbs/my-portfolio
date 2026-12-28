@@ -1,36 +1,36 @@
-// Career timeline. "Splits" is a running term: the time logged at each mile marker.
+// Shared by the locker, career timeline and text edition.
 export const SPLITS = [
   {
     year: '2026',
     role: 'Staff Software Engineer',
     org: 'YouVersion',
-    summary: 'Tech lead for Bible.com, from the Next.js front end to the services behind it.',
+    summary: 'I lead the team’s technical work on Bible.com, from the Next.js front end to the services behind it.',
   },
   {
     year: '2024',
     role: 'Senior Software Engineer',
     org: 'YouVersion',
-    summary: 'Tech lead for Generosity. Owned giving from the APIs to the Android app and the web.',
+    summary: 'As tech lead for Generosity, I was responsible for giving across our APIs, Android app, and website.',
   },
   {
     year: '2023',
     role: 'Software Engineer',
     org: 'YouVersion',
     summary:
-      'Moved Bible.com to Next.js and TypeScript. Built giving into the web and the Bible App.',
+      'I moved Bible.com to Next.js and TypeScript and built giving features for the web and the Bible App.',
   },
   {
     year: '2022',
     role: 'Associate Software Engineer',
     org: 'YouVersion',
-    summary: 'Joined after a coding bootcamp. Worked on Flutter services for 10M+ daily users.',
+    summary: 'After coding bootcamp, I joined YouVersion and worked on Flutter services for 10M+ daily users.',
   },
   {
     year: '2020',
-    role: 'B.A. Business Administration',
+    role: 'B.A. in Business Administration',
     clipboardTitle: 'B.A. Business',
     org: 'Southern Nazarene University',
-    summary: "Dean's Scholar and student mentor. Graduated into COVID, then learned to code.",
+    summary: "I studied business from 2016 to 2020, was a Dean’s Scholar, and mentored other students.",
   },
   {
     year: '2018',
@@ -38,7 +38,7 @@ export const SPLITS = [
     clipboardTitle: 'GAC Champions',
     org: "SNU men's basketball",
     summary:
-      'Two seasons of college basketball. It taught me discipline and how to keep going when things got hard.',
+      'I played two seasons at Southern Nazarene. In 2018, we won the conference championship.',
   },
 ];
 
@@ -48,34 +48,34 @@ export const WORK = [
     when: '2023 to 2026',
     title: 'Rebuilding Bible.com',
     path: '/work/rebuilding-bible-com',
-    summary: 'From a legacy JavaScript and Ruby codebase to Next.js, then to the App Router.',
-    result: 'Mobile Lighthouse 40 to 90+, server responses 35% faster',
+    summary: 'I moved Bible.com from JavaScript and Ruby to Next.js and TypeScript, then led the switch to the App Router.',
+    result: 'Mobile Lighthouse score rose from 40 to 90+. Server responses were 35% faster.',
   },
   {
     when: '2026',
     title: 'Getting Bible.com indexed',
-    summary: 'Technical SEO across a site with chapters, plans, and videos in many languages.',
-    result: '23M to 280M indexed pages in five months',
+    summary: 'I led technical SEO for Bible.com so search engines could find chapters, reading plans, and videos across languages.',
+    result: 'Indexed pages grew from 23M to 280M in five months.',
   },
   {
     when: '2023 to 2026',
     title: 'Native giving in the Bible App',
     summary:
-      'Native Flutter checkout with Stripe, PayPal, and Google Pay, replacing a WebView flow.',
-    result: 'Conversion doubled, 2.35% to 4.69%',
+      'I replaced an embedded web checkout with a native Flutter flow for Stripe, PayPal, and Google Pay.',
+    result: 'Checkout conversion nearly doubled, from 2.35% to 4.69%.',
   },
   {
     when: '2026',
     title: 'A design system for Bible.com',
     summary:
-      'Architected the design system, then shipped a new rail navigation and video hub on it.',
-    result: 'Verse of the Day views up 27%, video engagement up 81%',
+      'I designed the system we used to build a new navigation sidebar and video hub.',
+    result: 'Verse of the Day views rose 27% and video engagement rose 81%.',
   },
   {
     when: 'November 2025',
     title: 'Beyond a Billion load test',
     summary:
-      'Load testing autoscaling and giving infrastructure before the Beyond a Billion livestream.',
-    result: 'Validated for 2M+ concurrent viewers, zero incidents',
+      'Before the livestream, I tested how our servers scaled under load and whether people could still give during peak traffic.',
+    result: 'Validated for 2M+ concurrent viewers. The livestream ran without incidents.',
   },
 ];

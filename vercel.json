@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    { "src": "/index\\.html", "status": 308, "headers": { "Location": "/" } },
+    { "src": "/text(/index\\.html)?", "status": 308, "headers": { "Location": "/text/" } },
+    { "src": "/(about|work/rebuilding-bible-com)/(index\\.html)?", "status": 308, "headers": { "Location": "/$1" } },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "status": 404, "dest": "/404.html" }
+  ]
+}

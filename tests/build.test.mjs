@@ -116,3 +116,38 @@ test('a centred release can score and the same launch with lateral error misses'
   assert.equal(drop(60, shot, 2).goals, 1);
   assert.equal(drop(60, { ...shot, vz: 0.8 }, 2).goals, 0);
 });
+
+test('every sitemap page has unique search metadata and matching structured data before hydration', () => {
+  const site = 'https://www.calebhubbs.com';
+  const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(urls, ['/', '/text/', '/about', '/work/rebuilding-bible-com'].map(p => site + p));
+  assert.ok(read('robots.txt').includes('Sitemap: ' + site + '/sitemap.xml'));
+  const titles = new Set(), descriptions = new Set();
+  for (const url of urls) {
+    const html = read(new URL(url).pathname.slice(1).replace(/\/?$/, '/') + 'index.html');
+    const scripts = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)];
+    assert.equal(scripts.length, 1);
+    const page = JSON.parse(scripts[0][1]);
+    assert.equal(page.url, url);
+    assert.equal(page['@type'], url.includes('/work/') ? 'TechArticle' : 'ProfilePage');
+    const person = page.author || page.mainEntity;
+    assert.equal(person.name, 'Caleb Hubbs');
+    assert.ok(person.sameAs.includes('https://www.linkedin.com/in/calebhubbs'));
+    assert.ok(fs.existsSync('build' + new URL(person.image).pathname));
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+    assert.ok(html.includes('property="og:url" content="' + url + '"'));
+    assert.doesNotMatch(html, /noindex/);
+    const meta = (key) => html.match(new RegExp('(?:name|property)="' + key + '" content="([^"]+)"'))[1];
+    const title = html.match(/<title[^>]*>([^<]+)<\/title>/)[1];
+    for (const prefix of ['og', 'twitter']) {
+      assert.equal(meta(prefix + ':title'), title);
+      assert.equal(meta(prefix + ':description'), meta('description'));
+      assert.ok(fs.existsSync('build' + new URL(meta(prefix + ':image')).pathname));
+    }
+    titles.add(title);
+    descriptions.add(meta('description'));
+  }
+  assert.equal(titles.size, urls.length);
+  assert.equal(descriptions.size, urls.length);
+  assert.match(read('404.html'), /noindex/);
+});

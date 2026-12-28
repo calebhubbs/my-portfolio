@@ -234,7 +234,7 @@ test('legacy links, clipboard denial, mail and external destinations', async ({ 
   await expect(page.locator('.copy')).toHaveText("Couldn't copy");
   for (const [name, url] of [
     ['calebhubbs33@gmail.com', 'mailto:calebhubbs33@gmail.com'],
-    ['LinkedIn', 'https://www.linkedin.com/in/caleb-hubbs-7a163a158/'],
+    ['LinkedIn', 'https://www.linkedin.com/in/calebhubbs'],
     ['GitHub', 'https://github.com/calebhubbs'],
   ]) {
     await expect(page.getByRole('link', { name })).toHaveAttribute('href', url);
@@ -244,7 +244,7 @@ test('legacy links, clipboard denial, mail and external destinations', async ({ 
   await page.locator('.hot[data-open=p6]').click();
   await page.locator('.all').click();
   await page.locator('.row[data-open=p5]').click();
-  await expect(page.getByText('Visit Community Legal')).toHaveAttribute('href', 'https://cclegalaid.org/');
+  await expect(page.getByText('Visit Community Legal')).toHaveAttribute('href', 'https://communitylegal-tx.org/');
 });
 
 test('only explicit play starts a session, and both objects can reopen it', async ({ page }) => {
@@ -414,4 +414,21 @@ test('career clipboard stays readable and the team print keeps the full photo', 
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
   }
+});
+
+test('the story below the locker is reachable and route metadata follows navigation', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.story-link').click();
+  await expect(page.locator('#story-title')).toBeInViewport();
+  await expect(page.locator('.history time')).toHaveCount(6);
+  await page.locator('.history a[href="/about"]').click();
+  await expect(page).toHaveTitle(/About Caleb Hubbs/);
+  await page.locator('article a[href="/work/rebuilding-bible-com"]').click();
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
+  const graph = page.locator('script[type="application/ld+json"]');
+  await expect(graph).toHaveCount(1);
+  await expect(graph).toContainText('TechArticle');
+  await page.goBack();
+  await expect(graph).toHaveCount(1);
+  await expect(graph).toContainText('ProfilePage');
 });

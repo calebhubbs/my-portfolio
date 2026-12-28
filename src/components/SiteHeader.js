@@ -13,8 +13,7 @@ export default function SiteHeader() {
         >
           About
         </NavLink>
-        {/* No resume PDF yet; LinkedIn stands in for it. */}
-        <a href={LINKEDIN_URL} {...EXTERNAL_LINK_PROPS} className="hover:text-ink">Resume</a>
+        <a href={LINKEDIN_URL} {...EXTERNAL_LINK_PROPS} className="hover:text-ink">LinkedIn</a>
         <Link to="/text/#contact" className="hover:text-ink">Contact</Link>
       </nav>
     </header>

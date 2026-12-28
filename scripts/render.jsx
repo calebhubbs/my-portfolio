@@ -12,8 +12,8 @@ export function render(path, template) {
       </StaticRouter>
     </HelmetProvider>
   );
-  const { title, meta, link } = context.helmet;
+  const { title, meta, link, script } = context.helmet;
   return template
-    .replace('</head>', () => title + meta + link + '</head>')
+    .replace('</head>', () => title + meta + link + script + '</head>')
     .replace('<div id="root"></div>', () => '<div id="root">' + content + '</div>');
 }

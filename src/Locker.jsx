@@ -16,15 +16,15 @@ const projects = [
     when: 'Independent',
     summary:
       'I rebuilt the website and put the intake form online for a Texas nonprofit offering free civil legal help to low-income families.',
-    result: 'Lighthouse improved from 60 to 90+. The team received more intakes than ever before.',
-    path: 'https://cclegalaid.org/',
+    result: 'Lighthouse improved from 60 to 90+. The team recorded its highest number of intakes.',
+    path: 'https://communitylegal-tx.org/',
   },
   {
     title: 'Cruse',
     when: 'Independent',
     summary: 'I’m building a personal finance app to help people save, invest, and give.',
     result:
-      'One of my favorite engineering problems here is figuring out which bank charges are subscriptions when the same merchant bills for several things.',
+      'One challenge I’m working on is telling a subscription from a one-time purchase when both charges come from the same merchant.',
   },
 ];
 const sections = ['Work', 'About', 'Career', 'Contact', 'Play'];
@@ -200,6 +200,48 @@ function Career() {
     </>
   );
 }
+function Story() {
+  return (
+    <section id="story" className="history" aria-labelledby="story-title">
+      <div className="history-intro">
+        <img src={portrait} width="256" height="223" loading="lazy" alt="Caleb Hubbs" />
+        <small>About me</small>
+        <h2 id="story-title">Off the court</h2>
+        <p>
+          In 2018, I cut down the nets with my teammates at Southern Nazarene. At the start of my
+          junior year, I walked away from college basketball. I had a business degree to finish
+          and no idea I’d end up writing code.
+        </p>
+        <p>
+          These days I lead the engineering work on <Link to="/work/rebuilding-bible-com">Bible.com</Link>,
+          mentor engineers, and run long distances. I ran 40.72 miles in 7 hours and 51 minutes at a backyard ultra.
+        </p>
+        <Link to="/about" className="action">Read my story <span>→</span></Link>
+      </div>
+      <div className="history-career">
+        <h3>Career &amp; education</h3>
+        <ol>
+          {SPLITS.map(({ year, role, org, summary }) => (
+            <li key={year}>
+              <time dateTime={year}>{year}</time>
+              <div>
+                <strong>{role}</strong>
+                <span>{org}</span>
+                <p>{summary}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <footer>
+        <Link to="/text/#work">All projects →</Link>
+        <a href={'mailto:' + EMAIL}>Email me ↗</a>
+        <a href="#locker">Back to top ↑</a>
+      </footer>
+    </section>
+  );
+}
+
 export default function Locker() {
   const { room, open, close } = useLocker();
   return (
@@ -207,58 +249,62 @@ export default function Locker() {
       <PageMeta
         path="/"
         title="Caleb Hubbs - Staff Software Engineer & Tech Lead"
-        description="Staff software engineer at YouVersion and tech lead for Bible.com. I build reliable, fast websites and apps for teams in Oklahoma, Texas, or remotely anywhere."
+        description="Meet Caleb Hubbs, staff software engineer at YouVersion and tech lead for Bible.com. Explore his projects, career and path from college basketball to software."
       />
-      <main className="home">
-        <header className="intro">
-          <div>
-            <h1>Caleb Hubbs</h1>
-            <p>
-              I’m a staff engineer at YouVersion and the tech lead for Bible.com. I used to play
-              college basketball.
-            </p>
-            <Open id="work" launcher="explore" className="action">
-              Explore my work <span>→</span>
-            </Open>
+      <main>
+        <div className="home" id="locker">
+          <header className="intro">
+            <div>
+              <h1>Caleb Hubbs</h1>
+              <p>
+                I’m a staff software engineer at YouVersion and the tech lead for Bible.com. I used to play
+                college basketball.
+              </p>
+              <Open id="work" launcher="explore" className="action">
+                Explore my work <span>→</span>
+              </Open>
+            </div>
+            <a href="#story" className="story-link">My story <span aria-hidden="true">↓</span></a>
+            <Link className="reading" to="/text/">
+              Text version
+            </Link>
+          </header>
+          <nav aria-label="Primary">
+            {sections.map((s) => (
+              <Open key={s} launcher={'nav-' + s.toLowerCase()} id={s.toLowerCase()}>
+                {s === 'Play' && (
+                  <svg width="15" height="17" viewBox="0 0 15 17" aria-hidden="true">
+                    <path
+                      d="M2 2L13 8.5 2 15Z"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinejoin="round"
+                      strokeWidth="1.8"
+                    />
+                  </svg>
+                )}
+                {s}
+              </Open>
+            ))}
+          </nav>
+          <div className="art">
+            <picture>
+              <source
+                media="(max-width: 760px), (max-aspect-ratio: 11/10)"
+                srcSet="/images/portrait-room.webp"
+              />
+              <img
+                fetchpriority="high"
+                alt="A walnut basketball locker holding my jersey, project boxes and race bib."
+                src="/images/room.webp"
+              />
+            </picture>
+            {objects.map((o) => (
+              <Hotspot key={o[1]} item={o} />
+            ))}
           </div>
-          <Link className="reading" to="/text/">
-            Text version
-          </Link>
-        </header>
-        <nav aria-label="Primary">
-          {sections.map((s) => (
-            <Open key={s} launcher={'nav-' + s.toLowerCase()} id={s.toLowerCase()}>
-              {s === 'Play' && (
-                <svg width="15" height="17" viewBox="0 0 15 17" aria-hidden="true">
-                  <path
-                    d="M2 2L13 8.5 2 15Z"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinejoin="round"
-                    strokeWidth="1.8"
-                  />
-                </svg>
-              )}
-              {s}
-            </Open>
-          ))}
-        </nav>
-        <div className="art">
-          <picture>
-            <source
-              media="(max-width: 760px), (max-aspect-ratio: 11/10)"
-              srcSet="/images/portrait-room.webp"
-            />
-            <img
-              fetchpriority="high"
-              alt="A walnut basketball locker holding my jersey, project boxes and race bib."
-              src="/images/room.webp"
-            />
-          </picture>
-          {objects.map((o) => (
-            <Hotspot key={o[1]} item={o} />
-          ))}
         </div>
+        <Story />
       </main>
       <dialog onCancel={close} id="detail" aria-labelledby="active-heading">
         <div className="spread">
