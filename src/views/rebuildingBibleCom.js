@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import PageMeta from '../components/PageMeta';
 
 import SiteHeader from '../components/SiteHeader';
 import { EXTERNAL_LINK_PROPS } from '../utils/links';
@@ -22,11 +22,12 @@ const RESULT_ROW = 'flex flex-wrap justify-between items-baseline gap-x-6 gap-y-
 export default function RebuildingBibleComPage() {
   return (
     <>
-      <Helmet>
-        <title>Rebuilding Bible.com - Caleb Hubbs</title>
-        <meta name="description" content="Three years of moving Bible.com from a legacy codebase to Next.js, then to the App Router. Mobile Lighthouse 40 to 90+, server responses 35% faster." />
-        <link rel="canonical" href="https://www.calebhubbs.com/work/rebuilding-bible-com" />
-      </Helmet>
+      <PageMeta
+        title="Rebuilding Bible.com with Next.js | Caleb Hubbs"
+        description="How Caleb Hubbs moved Bible.com from Ruby and JavaScript to Next.js, improved its mobile Lighthouse score from 40 to 90+, and sped up server responses by 35%."
+        article
+        path="/work/rebuilding-bible-com"
+      />
 
       <SiteHeader />
 
@@ -34,7 +35,7 @@ export default function RebuildingBibleComPage() {
         <header className="md:pl-40 pt-12 md:pt-[72px]">
           <h1 className="bib m-0 text-[56px] md:text-[84px] text-ink">Rebuilding Bible.com</h1>
           <p className="mt-7 text-[20px] md:text-[22px] leading-[1.45] text-ink">
-            Three years of moving Bible.com from a legacy codebase to Next.js, then to the App Router.
+            What should happen when one verse changes? On Bible.com, the answer used to involve rebuilding entire sections of the site.
           </p>
         </header>
 
@@ -50,25 +51,27 @@ export default function RebuildingBibleComPage() {
         <section className="md:pl-40 mt-12">
           <h2 className="head mb-4">Where it started</h2>
           <p>
-            When I started on web, Bible.com still ran on a legacy JavaScript and Ruby codebase we
-            called BDC. It was standing between us and the performance and SEO work we wanted to do,
-            and on mobile it scored around 40 in Lighthouse.
+            When I joined the web team, Bible.com ran on JavaScript and Ruby. On mobile, its
+            Lighthouse performance score hovered around 40. The old codebase made it hard to
+            speed up page loads and improve how search engines found our content.
           </p>
         </section>
 
         <section className="md:pl-40 mt-12">
           <h2 className="head mb-4">What I did</h2>
           <p>
-            I moved Bible.com off the legacy stack to Next.js and TypeScript and retired the old
-            codebase. With the old codebase gone, mobile Lighthouse went from 40 to 90+.
+            I moved Bible.com to Next.js and TypeScript. By the time we retired the old
+            codebase, the mobile Lighthouse score had reached 90+.
           </p>
           <p className="mt-4">
-            Later I led the migration to the App Router with granular cache invalidation. A single
-            verse, plan, or video can now update without rebuilding broad sections of the site.
+            I then led the move to the Next.js App Router. We changed how the site caches
+            content so we can refresh a single verse, reading plan, or video and leave the
+            rest of the site alone.
           </p>
           <p className="mt-4">
-            Along the way I redesigned the build cache, moved the repo to pnpm, and modernized our
-            test and lint tooling, which made CI faster and cheaper.
+            I also redesigned the build cache, switched the project to pnpm, and updated
+            our test and lint tools. That cut the time and cost of running continuous
+            integration (CI) on each change.
           </p>
         </section>
 
@@ -91,7 +94,7 @@ export default function RebuildingBibleComPage() {
             ))}
           </div>
           <p className="meta mt-4 text-muted">
-            The Lighthouse work contributed to a lift of about 5% in organic app installs.
+            The performance improvements contributed to an increase of about 5% in organic app installs.
           </p>
         </section>
       </article>
